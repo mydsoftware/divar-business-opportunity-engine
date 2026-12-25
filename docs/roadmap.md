@@ -8,7 +8,7 @@
 - [x] ثبت commit مبنا و ماتریس قابلیت‌های قابل اقتباس
 - [ ] تعریف schema نهایی API و مدل‌های Pydantic
 - [ ] انتخاب نسخه‌های پشتیبانی‌شده Python/Node و ایجاد lockfile
-- [ ] ایجاد skeleton backend/frontend و CI
+- [x] ایجاد skeleton اولیه backend/frontend، Docker Compose و workflow CI (اجرای نهایی CI هنوز در انتظار است)
 - [ ] بازبینی امنیتی طراحی پرداخت و فایل‌ها
 
 ### معیار پایان فاز صفر
