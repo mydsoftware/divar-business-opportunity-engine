@@ -39,12 +39,12 @@ Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object
 ## نسخه‌ها و تست
 - Python 3.12.x، Node.js 22.x، PostgreSQL 16 و Redis 7.
 - قراردادهای API نسخه v1 و DTOهای Pydantic در `backend/app/schemas.py`.
-- راهنمای وابستگی‌ها در [dependency policy](docs/architecture/dependency-policy.md).
-- اجرای Backend: `pip install -e ".[dev]" && ruff check backend && pytest`.
-- اجرای Frontend: `cd frontend && npm install && npm run build` (تا زمان اضافه‌شدن lockfile؛ پس از آن CI به `npm ci` تغییر می‌کند).
+- راهنمای وابستگی‌ها در [dependency policy](docs/architecture/dependency-policy.md)؛ lockfileهای Python و npm در مخزن ثبت شده‌اند.
+- اجرای Backend: `uv sync --locked --extra dev && uv run --locked ruff check backend && uv run --locked pytest`.
+- اجرای Frontend: `cd frontend && npm ci && npm run lint && npm run build`.
 
 ## وضعیت توسعه
-فاز صفر در حال تکمیل است. اسکلت API، DTOهای Pydantic، تست اعتبارسنجی و مستندات امنیتی طراحی اضافه شده‌اند. Collector، دیتابیس دامنه، سفارش، پرداخت و تولید محصول هنوز پیاده‌سازی نشده‌اند.
+فاز صفر در حال تکمیل است؛ ممیزی آسیب‌پذیری‌های npm هنوز باز است. اسکلت API، DTOهای Pydantic، تست اعتبارسنجی و مستندات امنیتی طراحی اضافه شده‌اند. Collector، دیتابیس دامنه، سفارش، پرداخت و تولید محصول هنوز پیاده‌سازی نشده‌اند.
 
 ## اسناد
 - [نمای کلی معماری](docs/architecture/overview.md)
