@@ -3,6 +3,12 @@ name: Generate dependency lockfiles
 on:
   push:
     branches: [main]
+    paths:
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'frontend/package.json'
+      - 'frontend/package-lock.json'
+      - '.github/workflows/lock-dependencies.yml'
   workflow_dispatch:
 
 permissions:
@@ -10,7 +16,7 @@ permissions:
 
 concurrency:
   group: dependency-lockfiles-main
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   lock:
@@ -31,7 +37,9 @@ jobs:
           uv lock
       - name: Generate npm lockfile without running package scripts
         working-directory: frontend
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit fix
       - name: Verify locked dependency installation and tests
         run: |
           uv sync --locked --extra dev
@@ -53,5 +61,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "build: add reproducible dependency lockfiles"
+          git commit -m "build: refresh reproducible dependency lockfiles"
+          git fetch origin main
+          git rebase origin/main
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" push origin HEAD:main
