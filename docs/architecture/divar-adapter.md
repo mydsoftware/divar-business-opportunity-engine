@@ -30,7 +30,7 @@
 7. ثبت فایل‌های منتقل‌شده/بازنویسی‌شده در این سند.
 
 ## قرارداد Adapter
-ورودی: URL جست‌وجوی عمومی HTTPS دیوار با مسیر `/s/`.
+ورودی: URL جست‌وجوی عمومی HTTPS دیوار با مسیر `/s/`؛ سپس URLهای جزئیات `/v/` همان صفحه به‌صورت ترتیبی دریافت می‌شوند.
 خروجی: مجموعه NormalizedAd به‌همراه source metadata، observed_at و collected_at.
 
 Adapter حق ندارد مدل Business، Opportunity، Customer یا Order را مستقیماً بسازد؛ این کار به لایه‌های دامنه مربوط است.
@@ -42,7 +42,7 @@ Adapter حق ندارد مدل Business، Opportunity، Customer یا Order را
 - CAPTCHA، احراز هویت یا کنترل دسترسی دور زده نمی‌شود.
 - تغییرمسیر به میزبان غیرمجاز یا HTTP رد می‌شود.
 - داده‌ای که منبع عمومی/مجاز بودنش روشن نیست وارد pipeline نمی‌شود.
-- اجرای collector دارای سقف تعداد و امکان توقف دستی است.
+- اجرای collector دارای سقف تعداد و امکان توقف دستی است؛ هر صفحه جزئیات نیز یک درخواست از همان سقف مصرف می‌کند.
 
 ## پیاده‌سازی فاز یک
 - `backend/app/divar_adapter.py`: NormalizedAd، parser HTML/JSON-LD، client و collection service.

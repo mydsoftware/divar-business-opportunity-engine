@@ -213,9 +213,14 @@ def test_ingestion_service_connects_parser_to_repository():
 
     html = (FIXTURES / "divar_search.html").read_text(encoding="utf-8")
 
+    detail_html = (FIXTURES / "divar_detail.html").read_text(encoding="utf-8")
+
     class StubClient:
         async def fetch_search_html(self, _url):
             return html
+
+        async def fetch_ad_html(self, _url):
+            return detail_html
 
     class MemoryRepository:
         def __init__(self):
@@ -224,11 +229,11 @@ def test_ingestion_service_connects_parser_to_repository():
         def save(self, ad):
             current = self.rows.get(ad.source_record_id)
             if current is None:
-                self.rows[ad.source_record_id] = ad.content_fingerprint
+                self.rows[ad.source_record_id] = ad
                 return ad.id, True, True
-            if current == ad.content_fingerprint:
-                return ad.id, False, False
-            self.rows[ad.source_record_id] = ad.content_fingerprint
+            if current.content_fingerprint == ad.content_fingerprint:
+                return current.id, False, False
+            self.rows[ad.source_record_id] = ad
             return ad.id, False, True
 
     repository = MemoryRepository()
@@ -239,6 +244,15 @@ def test_ingestion_service_connects_parser_to_repository():
     assert (first.collected, first.created, first.updated, first.unchanged) == (2, 2, 0, 0)
     assert (second.collected, second.created, second.updated, second.unchanged) == (2, 0, 0, 2)
     assert len(repository.rows) == 2
+    assert repository.rows["abc123"].description == "شرح عمومی آگهی"
+    assert repository.rows["abc123"].category_path == ["موبایل"]
+    assert repository.rows["abc123"].location == {"city": "دزفول", "province": "خوزستان"}
+
+
+def test_client_rejects_non_divar_ad_detail_url():
+    client = DivarClient(min_interval_seconds=0)
+    with pytest.raises(ValueError):
+        asyncio.run(client.fetch_ad_html("https://example.com/v/a/abc123"))
 
 
 def test_cli_requires_explicit_search_url():

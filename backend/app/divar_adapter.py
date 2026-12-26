@@ -236,6 +236,13 @@ class DivarClient:
                 or not parts.path.startswith("/s/") or parts.username is not None
                 or parts.password is not None or parts.port not in (None, 443)):
             raise ValueError("فقط URL جست‌وجوی عمومی HTTPS دیوار پذیرفته می‌شود")
+        return await self._fetch_validated(url)
+
+    async def fetch_ad_html(self, url: str) -> str:
+        extract_ad_id(url)
+        return await self._fetch_validated(url)
+
+    async def _fetch_validated(self, url: str) -> str:
         await self._turn()
         try:
             return await asyncio.to_thread(self._fetch, url)

@@ -38,9 +38,18 @@ class DivarIngestionService:
 
     async def ingest(self, search_url: str) -> IngestionSummary:
         html = await self.client.fetch_search_html(search_url)
-        ads = self.parser.parse_search_results(html, base_url=search_url)
+        cards = self.parser.parse_search_results(html, base_url=search_url)
         created = updated = unchanged = 0
-        for ad in ads:
+        for card in cards:
+            detail_html = await self.client.fetch_ad_html(str(card.source_url))
+            try:
+                ad = self.parser.parse_detail(
+                    detail_html,
+                    url=str(card.source_url),
+                    observed_at=card.observed_at,
+                )
+            except ValueError:
+                ad = card
             _, was_created, content_changed = self.repository.save(ad)
             if was_created:
                 created += 1
@@ -49,7 +58,7 @@ class DivarIngestionService:
             else:
                 unchanged += 1
         return IngestionSummary(
-            collected=len(ads),
+            collected=len(cards),
             created=created,
             updated=updated,
             unchanged=unchanged,

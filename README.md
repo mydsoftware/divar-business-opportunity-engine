@@ -54,9 +54,9 @@ docker compose up -d postgres
 $env:DATABASE_URL = "postgresql://app:app@localhost:5432/business_engine"
 uv run --locked --extra postgres python -m app.commands.collect_divar --url "https://divar.ir/s/..."
 ```
-این فرمان schema را به‌شکل idempotent آماده و فقط یک صفحه جست‌وجوی عمومی را پردازش می‌کند. سقف پیش‌فرض ۲۰ درخواست و فاصله حداقل ۳ ثانیه است. برای اجرای migration مستقل:
+این فرمان schema را به‌شکل idempotent آماده، یک صفحه جست‌وجوی عمومی را می‌خواند و جزئیات آگهی‌های همان صفحه را به‌صورت ترتیبی دریافت و ذخیره می‌کند. سقف پیش‌فرض ۲۰ درخواست و فاصله حداقل ۳ ثانیه است. برای اجرای migration مستقل:
 ```powershell
-Get-Content .\\backend\\migrations\\001_ads_and_history.sql -Raw | docker compose exec -T postgres psql -U app -d business_engine
+Get-Content .\backend\migrations\001_ads_and_history.sql -Raw | docker compose exec -T postgres psql -U app -d business_engine
 ```
 
 
