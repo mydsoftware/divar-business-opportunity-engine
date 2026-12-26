@@ -3,10 +3,10 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Annotated, Any, Literal
+from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AwareDatetime, AnyHttpUrl, BaseModel, ConfigDict, Field, model_validator
 
 
 class ApiModel(BaseModel):
@@ -70,15 +70,8 @@ class NormalizedAdRead(ApiModel):
     title: str = Field(min_length=1, max_length=300)
     description: str | None = Field(default=None, max_length=20_000)
     category_path: list[str] = Field(min_length=1, max_length=12)
-    observed_at: datetime
+    observed_at: AwareDatetime
     content_fingerprint: str = Field(pattern=r"^[a-f0-9]{32,128}$")
-
-    @field_validator("observed_at")
-    @classmethod
-    def timestamp_must_be_timezone_aware(cls, value: datetime) -> datetime:
-        if value.tzinfo is None or value.utcoffset() is None:
-            raise ValueError("observed_at must include a timezone")
-        return value
 
 
 class OpportunityRead(ApiModel):
@@ -89,7 +82,7 @@ class OpportunityRead(ApiModel):
     score_version: str = Field(min_length=1, max_length=40)
     reasons: list[str] = Field(min_length=1, max_length=30)
     status: OpportunityStatus
-    assessed_at: datetime
+    assessed_at: AwareDatetime
 
 
 class ServiceOfferRead(ApiModel):
@@ -129,7 +122,7 @@ class PaymentIntentRead(ApiModel):
     amount_minor: int = Field(gt=0)
     currency: Literal["IRR", "IRT"]
     checkout_url: AnyHttpUrl
-    expires_at: datetime
+    expires_at: AwareDatetime
 
 
 class OrderRead(ApiModel):
@@ -140,14 +133,11 @@ class OrderRead(ApiModel):
     total_minor: int = Field(ge=0)
     paid_minor: int = Field(ge=0)
     currency: Literal["IRR", "IRT"]
-    created_at: datetime
-    updated_at: datetime
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
 
     @model_validator(mode="after")
     def paid_amount_cannot_exceed_total(self) -> OrderRead:
         if self.paid_minor > self.total_minor:
             raise ValueError("paid_minor cannot exceed total_minor")
         return self
-
-
-PositivePageSize = Annotated[int, Field(ge=1, le=100)]
