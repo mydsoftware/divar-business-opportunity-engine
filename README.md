@@ -20,12 +20,9 @@
 - توسعه و تست محلی؛ بهره‌برداری نهایی روی سرور آنلاین.
 
 ## معماری
-Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object Storage. جزئیات در [معماری](docs/architecture/overview.md)، [قراردادهای داده](docs/architecture/data-contracts.md) و [قرارداد API](docs/architecture/api-contracts.md) آمده است.
+Modular Monolith با Python/FastAPI، Next.js، TypeScript، PostgreSQL، Redis/RQ و Object Storage. جزئیات در [معماری](docs/architecture/overview.md)، [قراردادهای داده](docs/architecture/data-contracts.md) و [قرارداد API](docs/architecture/api-contracts.md) آمده است.
 
-## استفاده مجدد از divar-browser
-این مخزن Fork پروژه `mydsoftware/divar-browser` نیست. مخزن مبدأ مستقل باقی می‌ماند. قابلیت‌های عمومی و قابل اقتباس پس از ممیزی، در یک Adapter مستقل در این پروژه پیاده‌سازی می‌شوند. رابط Tkinter، منطق پیام‌رسانی و مدیریت پروفایل‌های ارسال منتقل نمی‌شوند. جزئیات در [سیاست اقتباس](docs/architecture/divar-adapter.md).
-
-## اصول داده و ارتباط
+## محصولات و اصول داده
 - دریافت داده فقط از مسیر عمومی و مجاز و با رعایت شرایط منبع انجام می‌شود.
 - منشأ و زمان مشاهده داده ثبت می‌شود.
 - امتیاز فرصت، نیاز قطعی یا قصد خرید محسوب نمی‌شود.
@@ -33,23 +30,27 @@ Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object
 - ارتباط بازاریابی فقط از مسیر مجاز و با رضایت مخاطب انجام می‌شود.
 - CAPTCHA، کنترل دسترسی یا محدودیت حفاظتی منبع دور زده نمی‌شود؛ در پاسخ 429 جمع‌آوری متوقف می‌شود.
 
+## محیط توسعه ویندوز
+برای اجرای محلی بدون Docker از PostgreSQL 16 بومی ویندوز استفاده می‌شود. Redis تا زمان پیاده‌سازی Queue/Worker به تعویق افتاده است. راهنمای نصب، ساخت دیتابیس، تنظیم `.env` و تست اتصال در [راهنمای PostgreSQL ویندوز](docs/development/windows-native-postgres.md) قرار دارد.
+
 ## امنیت پرداخت و فایل
 طراحی پرداخت، callback، مجوز دانلود، ذخیره‌سازی خصوصی و تهدیدهای اصلی در [بازبینی امنیتی](docs/security/payment-and-files.md) ثبت شده است. این کنترل‌ها تا زمان پیاده‌سازی و اجرای تست‌های منفی، کنترل عملیاتی محسوب نمی‌شوند.
 
 ## نسخه‌ها و تست
-- Python 3.12.16، Node.js 22.24.0/npm 10.9.9، uv 0.14.0، PostgreSQL 16 و Redis 7.
+- Python 3.12.16، Node.js 22.24.0/npm 10.9.9، uv 0.14.0، PostgreSQL 16؛ Redis 7 فقط برای فاز Queue/Worker.
 - قراردادهای API نسخه v1 و DTOهای Pydantic در `backend/app/schemas.py`.
 - راهنمای وابستگی‌ها در [dependency policy](docs/architecture/dependency-policy.md)؛ lockfileهای Python و npm در مخزن ثبت شده‌اند.
-- اجرای Backend: `uv sync --locked --extra dev && uv run --locked ruff check backend && uv run --locked pytest`.
-- اجرای Frontend: `cd frontend && npm ci && npm run lint && npm run build`.
+- Backend: `uv sync --locked --extra dev && uv run --locked ruff check backend && uv run --locked pytest`.
+- Frontend: `cd frontend && npm ci && npm run lint && npm run build`.
 
 ## وضعیت توسعه
-فاز صفر تکمیل شده است: قراردادهای API و Pydantic، lockfileها، CI قفل‌شده و بازبینی امنیتی طراحی ثبت شده‌اند. `npm audit` روی lockfile نهایی ۰ آسیب‌پذیری گزارش کرده است. Collector، دیتابیس دامنه، سفارش، پرداخت و تولید محصول هنوز پیاده‌سازی نشده‌اند و در فازهای بعد قرار دارند.
+فاز صفر تکمیل شده است: قراردادهای API و Pydantic، lockfileها، CI قفل‌شده و بازبینی امنیتی طراحی ثبت شده‌اند. `npm audit` روی lockfile نهایی ۰ آسیب‌پذیری گزارش کرده است. Collector، دیتابیس دامنه، سفارش، پرداخت و تولید محصول هنوز پیاده‌سازی نشده‌اند و در فازهای بعد قرار دارند. اتصال PostgreSQL و endpoint آمادگی سرویس در محیط توسعه اضافه شده‌اند؛ Migration و Persistence دامنه همچنان در فاز یک هستند.
 
 ## اسناد
 - [نمای کلی معماری](docs/architecture/overview.md)
 - [قراردادهای داده](docs/architecture/data-contracts.md)
 - [قرارداد API v1](docs/architecture/api-contracts.md)
+- [راهنمای PostgreSQL بومی ویندوز](docs/development/windows-native-postgres.md)
 - [سیاست نسخه و وابستگی‌ها](docs/architecture/dependency-policy.md)
 - [بازبینی امنیتی پرداخت و فایل](docs/security/payment-and-files.md)
 - [Adapter دیوار و سیاست استفاده مجدد](docs/architecture/divar-adapter.md)

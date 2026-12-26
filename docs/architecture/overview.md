@@ -23,7 +23,7 @@ Adapters   Intelligence (3 products)    + Referrals
              |
        PostgreSQL
              |
-       Redis + RQ
+       Redis + RQ (بعد از پیاده‌سازی Worker)
              |
      Background Workers
              |
@@ -56,15 +56,10 @@ Adapters   Intelligence (3 products)    + Referrals
 ## پشته پیشنهادی
 - Backend: Python + FastAPI
 - Frontend: Next.js + TypeScript
-- Database: PostgreSQL
-- Queue: Redis + RQ
+- Database: PostgreSQL 16
+- Driver: psycopg 3
+- Queue: Redis + RQ پس از پیاده‌سازی پردازش پس‌زمینه
 - File storage: S3-compatible Object Storage
 - Tests: pytest، تست API و تست یکپارچه با سرویس‌های mock
-- Deployment: Docker Compose برای توسعه؛ استقرار سرویس‌ها روی سرور آنلاین
-
-## خارج از دامنه MVP
-- بازارگاه عمومی چندفروشنده
-- ارسال پیام انبوه یا تماس سرد خودکار
-- فروش بانک اطلاعات تماس
-- Microservices و معماری چندعاملی
-- Website Builder آزاد با کدنویسی دلخواه؛ فقط قالب‌های کنترل‌شده
+- Local development on Windows: native PostgreSQL service; Docker Compose remains optional for containerized environments.
+- Deployment: سرویس‌های مستقل روی سرور آنلاین؛ Docker Compose فقط در صورت انتخاب استقرار کانتینری.
