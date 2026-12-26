@@ -37,7 +37,7 @@ Set-Location D:\Projects\divar-business-opportunity-engine
 ```
 
 اسکریپت:
-- سرویس `postgresql-x64-16` را بررسی و در صورت نیاز اجرا می‌کند.
+- سرویس `postgresql-x64-16` را بررسی و در صورت نیاز اجرا می‌کند؛ اگر سرویس متوقف است، PowerShell را با دسترسی Administrator اجرا کن.
 - رمز مدیریتی `postgres` را به‌صورت Secure Prompt می‌گیرد.
 - نقش محدود `app` و دیتابیس `business_engine` را ایجاد یا به‌روزرسانی می‌کند.
 - برای `app` رمز تصادفی قوی تولید می‌کند.
