@@ -16,7 +16,6 @@ CREATE TABLE IF NOT EXISTS ad_versions (
  content_fingerprint CHAR(64) NOT NULL, snapshot JSONB NOT NULL,
  observed_at TIMESTAMPTZ NOT NULL, collected_at TIMESTAMPTZ NOT NULL,
  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
- CONSTRAINT uq_ad_versions_fingerprint UNIQUE(ad_id, content_fingerprint),
  CONSTRAINT uq_ad_versions_number UNIQUE(ad_id, version_number)
 );
 CREATE INDEX IF NOT EXISTS ix_ad_versions_ad_created ON ad_versions(ad_id, created_at DESC);

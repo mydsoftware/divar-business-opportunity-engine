@@ -40,6 +40,8 @@ class NormalizedAd(BaseModel):
               observed_at: datetime | None = None) -> "NormalizedAd":
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,160}", source_record_id):
             raise ValueError("شناسه آگهی نامعتبر است")
+        if extract_ad_id(source_url) != source_record_id:
+            raise ValueError("شناسه آگهی با URL منبع تطبیق ندارد")
         title = " ".join(title.split())
         description = " ".join(description.split()) if description else None
         categories = [x.strip() for x in (category_path or ["نامشخص"]) if x.strip()] or ["نامشخص"]
@@ -56,7 +58,7 @@ class NormalizedAd(BaseModel):
 def extract_ad_id(url: str) -> str:
     parts = urlsplit(url)
     segments = [x for x in parts.path.split("/") if x]
-    if parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS:
+    if parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS or parts.port not in (None, 443):
         raise ValueError("فقط HTTPS عمومی divar.ir پذیرفته می‌شود")
     if len(segments) < 3 or segments[0] != "v":
         raise ValueError("URL جزئیات آگهی معتبر نیست")
@@ -187,7 +189,7 @@ class DivarRateLimitError(DivarClientError):
 
 class _SameHostRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if urlsplit(newurl).hostname not in ALLOWED_HOSTS:
+        if urlsplit(newurl).scheme != "https" or urlsplit(newurl).hostname not in ALLOWED_HOSTS:
             raise DivarClientError("تغییرمسیر به میزبان غیرمجاز رد شد")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -226,7 +228,8 @@ class DivarClient:
     async def fetch_search_html(self, url: str) -> str:
         parts = urlsplit(url)
         if (parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS
-                or not parts.path.startswith("/s/") or parts.username):
+                or not parts.path.startswith("/s/") or parts.username is not None
+                or parts.password is not None or parts.port not in (None, 443)):
             raise ValueError("فقط URL جست‌وجوی عمومی HTTPS دیوار پذیرفته می‌شود")
         await self._turn()
         try:

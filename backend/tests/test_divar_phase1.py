@@ -82,7 +82,7 @@ def test_429_stops_client_without_retry(monkeypatch):
 def test_postgres_schema_has_dedup_and_version_constraints():
     compact = "".join(SCHEMA_SQL.split()).upper()
     assert "UNIQUE(SOURCE,SOURCE_RECORD_ID)" in compact
-    assert "UNIQUE(AD_ID,CONTENT_FINGERPRINT)" in compact
+    assert "UNIQUE(AD_ID,VERSION_NUMBER)" in compact
     assert "REFERENCESADS(ID)" in compact
 
 
