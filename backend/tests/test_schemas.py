@@ -2,7 +2,6 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
-from pydantic import ValidationError
 
 from app.schemas import (
     NormalizedAdRead,
@@ -11,6 +10,7 @@ from app.schemas import (
     OrderRead,
     PaymentIntentRequest,
 )
+from pydantic import ValidationError
 
 
 def test_normalized_ad_requires_timezone_aware_observed_at() -> None:
@@ -77,8 +77,8 @@ def test_order_paid_amount_must_not_exceed_total() -> None:
             total_minor=100,
             paid_minor=101,
             currency="IRR",
-            created_at=datetime.now(timezone.utc),
-            updated_at=datetime.now(timezone.utc),
+            created_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
         )
 
 
@@ -87,5 +87,5 @@ def test_opportunity_score_is_bounded() -> None:
         OpportunityRead(
             id=uuid4(), business_id=uuid4(), service_code="product_content",
             score=101, score_version="1", reasons=["evidence"], status="new",
-            assessed_at=datetime.now(timezone.utc),
+            assessed_at=datetime.now(UTC),
         )
