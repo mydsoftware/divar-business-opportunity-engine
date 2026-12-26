@@ -48,6 +48,7 @@ Adapter حق ندارد مدل Business، Opportunity، Customer یا Order را
 - `backend/app/divar_adapter.py`: NormalizedAd، parser HTML/JSON-LD، client و collection service.
 - `backend/app/persistence/postgres_ads.py`: ذخیره وضعیت جاری و تاریخچه تغییر محتوا.
 - `backend/app/ingestion/divar.py`: اتصال client، parser و repository؛ شمارش collected/created/updated/unchanged.
+- `backend/app/commands/collect_divar.py`: اجرای دستی و محدودشده از CLI؛ بدون endpoint عمومی و بدون نیاز به auth bypass.
 - `backend/migrations/001_ads_and_history.sql`: schema جداول ads و ad_versions.
 - `backend/tests/fixtures/`: fixtureهای جست‌وجو و جزئیات آگهی.
 - `backend/tests/test_divar_phase1.py`: تست parser، fingerprint، کنترل client و repository.

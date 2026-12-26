@@ -239,3 +239,12 @@ def test_ingestion_service_connects_parser_to_repository():
     assert (first.collected, first.created, first.updated, first.unchanged) == (2, 2, 0, 0)
     assert (second.collected, second.created, second.updated, second.unchanged) == (2, 0, 0, 2)
     assert len(repository.rows) == 2
+
+
+def test_cli_requires_explicit_search_url():
+    from app.commands.collect_divar import build_parser
+
+    args = build_parser().parse_args(["--url", "https://divar.ir/s/tehran"])
+    assert args.url == "https://divar.ir/s/tehran"
+    assert args.min_interval == 3.0
+    assert args.max_requests == 20

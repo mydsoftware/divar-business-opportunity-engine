@@ -48,7 +48,17 @@ Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object
 ```powershell
 uv sync --locked --extra dev --extra postgres
 ```
-اتصال با DSN استاندارد `postgresql://...` از متغیر DATABASE_URL انجام می‌شود؛ هیچ credential واقعی در مخزن قرار ندهید. برای اجرای migration در PowerShell: `backend/migrations/001_ads_and_history.sql` را روی دیتابیس توسعه اجرا کنید.
+اتصال با DSN استاندارد `postgresql://...` از متغیر DATABASE_URL انجام می‌شود؛ هیچ credential واقعی در مخزن قرار ندهید. برای اجرای محلی:
+```powershell
+docker compose up -d postgres
+$env:DATABASE_URL = "postgresql://app:app@localhost:5432/business_engine"
+uv run --locked --extra postgres python -m app.commands.collect_divar --url "https://divar.ir/s/..."
+```
+این فرمان schema را به‌شکل idempotent آماده و فقط یک صفحه جست‌وجوی عمومی را پردازش می‌کند. سقف پیش‌فرض ۲۰ درخواست و فاصله حداقل ۳ ثانیه است. برای اجرای migration مستقل:
+```powershell
+Get-Content .\\backend\\migrations\\001_ads_and_history.sql -Raw | docker compose exec -T postgres psql -U app -d business_engine
+```
+
 
 ## نسخه‌ها و تست
 - Python 3.12.16، Node.js 22.24.0/npm 10.9.9، uv 0.14.0، PostgreSQL 16 و Redis 7.
