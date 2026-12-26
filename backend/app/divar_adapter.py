@@ -37,7 +37,7 @@ class NormalizedAd(BaseModel):
     def build(cls, *, source_record_id: str, source_url: str, title: str,
               description: str | None = None, category_path: list[str] | None = None,
               location: dict[str, str] | None = None,
-              observed_at: datetime | None = None) -> "NormalizedAd":
+              observed_at: datetime | None = None) -> NormalizedAd:
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,160}", source_record_id):
             raise ValueError("شناسه آگهی نامعتبر است")
         if extract_ad_id(source_url) != source_record_id:

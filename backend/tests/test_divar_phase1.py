@@ -3,8 +3,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from app.divar_adapter import DivarClient, DivarClientError, DivarParser, NormalizedAd, extract_ad_id
-from app.persistence.postgres_ads import PostgresAdRepository, SCHEMA_SQL
+from app.divar_adapter import (
+    DivarClient,
+    DivarClientError,
+    DivarParser,
+    NormalizedAd,
+    extract_ad_id,
+)
+from app.persistence.postgres_ads import SCHEMA_SQL, PostgresAdRepository
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
