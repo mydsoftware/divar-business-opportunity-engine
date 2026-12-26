@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -34,7 +34,7 @@ def test_normalized_ad_accepts_aware_timestamp() -> None:
         source_record_id="ad-123",
         title="عنوان آگهی",
         category_path=["کالا", "موبایل"],
-        observed_at=datetime.now(timezone.utc),
+        observed_at=datetime.now(UTC),
         content_fingerprint="b" * 64,
     )
     assert ad.observed_at.tzinfo is not None
