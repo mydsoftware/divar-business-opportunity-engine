@@ -28,7 +28,7 @@
 - [x] مستندسازی محدودیت‌ها و گزارش فاز
 
 ### محدودیت پذیرش فاز یک
-تست زنده دیوار و PostgreSQL واقعی در CI اجرا نمی‌شوند. درایور psycopg 3 باید در محیط اجرا نصب و migration روی PostgreSQL توسعه اعمال شود. Pagination و scheduler در این فاز نیستند. اجرای workflow تولید lockfile با نصب psycopg، Ruff، ۲۲ تست Backend، npm audit، TypeScript و build موفق انجام شده است.
+تست زنده دیوار در CI اجرا نمی‌شود؛ PostgreSQL 16 واقعی در CI برای تست integration بالا می‌آید. درایور psycopg 3 باید در محیط اجرا نصب و migration روی PostgreSQL توسعه اعمال شود. Pagination و scheduler در این فاز نیستند. اجرای workflow تولید lockfile با نصب psycopg، Ruff، ۲۲ تست Backend، npm audit، TypeScript و build موفق انجام شده است.
 
 ## فاز دو — تشخیص کسب‌وکار و فرصت
 - [ ] Business grouping با evidence

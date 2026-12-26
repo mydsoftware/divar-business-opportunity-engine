@@ -45,7 +45,15 @@ jobs:
         run: |
           uv sync --locked --extra dev --extra postgres
           uv run --locked ruff check backend
-          uv run --locked pytest
+          docker compose up -d postgres
+          trap 'docker compose down -v' EXIT
+          for attempt in {1..30}; do
+            if docker compose exec -T postgres pg_isready -U app -d business_engine; then
+              break
+            fi
+            sleep 2
+          done
+          TEST_DATABASE_URL=postgresql://app:app@127.0.0.1:5432/business_engine uv run --locked pytest
           cd frontend
           npm ci
           npm audit --audit-level=high

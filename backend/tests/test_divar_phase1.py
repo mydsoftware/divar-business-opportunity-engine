@@ -167,3 +167,41 @@ def test_postgres_extra_driver_is_installed_in_ci():
     import psycopg
 
     assert psycopg.__version__
+
+
+
+def test_postgres_repository_real_roundtrip_when_database_is_available():
+    import os
+
+    dsn = os.getenv("TEST_DATABASE_URL")
+    if not dsn:
+        pytest.skip("TEST_DATABASE_URL is not configured")
+
+    import psycopg
+
+    with psycopg.connect(dsn) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("DROP TABLE IF EXISTS ad_versions")
+            cursor.execute("DROP TABLE IF EXISTS ads")
+
+    repository = PostgresAdRepository(lambda: psycopg.connect(dsn))
+    repository.initialize()
+    first_id, created, changed = repository.save(_ad("نسخه الف"))
+    same_id, created_again, changed_again = repository.save(_ad("نسخه الف"))
+    third_id, created_third, changed_third = repository.save(_ad("نسخه ب"))
+    fourth_id, created_fourth, changed_fourth = repository.save(_ad("نسخه الف"))
+
+    assert first_id == same_id == third_id == fourth_id
+    assert (created, changed) == (True, True)
+    assert (created_again, changed_again) == (False, False)
+    assert (created_third, changed_third) == (False, True)
+    assert (created_fourth, changed_fourth) == (False, True)
+
+    with psycopg.connect(dsn) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT COUNT(*) FROM ads")
+            assert cursor.fetchone()[0] == 1
+            cursor.execute("SELECT version_number FROM ad_versions ORDER BY version_number")
+            assert [row[0] for row in cursor.fetchall()] == [1, 2, 3]
+            cursor.execute("DROP TABLE ad_versions")
+            cursor.execute("DROP TABLE ads")
