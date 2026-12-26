@@ -3,7 +3,10 @@
 ## نسخه‌های پشتیبانی‌شده
 - Python: 3.12.16؛ نسخه پروژه در `pyproject.toml` محدود به `>=3.12,<3.13` است.
 - Node.js: 22.24.0؛ npm 10.9.9 (نسخه همراه Node.js در CI).
-- uv: 0.14.0 برای تولید و بررسی lockfile؛ PostgreSQL: image major نسخه 16؛ Redis: major نسخه 7.
+- uv: 0.14.0 برای تولید و بررسی lockfile.
+- PostgreSQL: نسخه Major برابر 16؛ برای توسعه ویندوز از نصب‌کننده بومی PostgreSQL استفاده می‌شود.
+- psycopg: شاخه 3 با extra باینری ویندوز/پلتفرم؛ اتصال مستقیم Backend به PostgreSQL.
+- Redis: نسخه Major برابر 7 فقط هنگام پیاده‌سازی Queue/Worker؛ در محیط محلی فعلی نصب نمی‌شود.
 
 ## قواعد وابستگی
 - وابستگی مستقیم در manifest تعریف و نسخه حل‌شده در lockfile ثبت می‌شود.
