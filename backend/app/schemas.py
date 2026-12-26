@@ -111,7 +111,7 @@ class OrderCreateRequest(ApiModel):
     privacy_notice_version: str = Field(min_length=1, max_length=40)
 
     @model_validator(mode="after")
-    def bound_payload_size(self) -> "OrderCreateRequest":
+    def bound_payload_size(self) -> OrderCreateRequest:
         if len(self.input_payload) > 50:
             raise ValueError("input_payload may contain at most 50 top-level fields")
         return self
@@ -144,7 +144,7 @@ class OrderRead(ApiModel):
     updated_at: datetime
 
     @model_validator(mode="after")
-    def paid_amount_cannot_exceed_total(self) -> "OrderRead":
+    def paid_amount_cannot_exceed_total(self) -> OrderRead:
         if self.paid_minor > self.total_minor:
             raise ValueError("paid_minor cannot exceed total_minor")
         return self
