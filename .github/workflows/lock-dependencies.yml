@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'pyproject.toml'
+      - 'backend/app/schemas.py'
       - 'uv.lock'
       - 'frontend/package.json'
       - 'frontend/package-lock.json'
