@@ -1,9 +1,9 @@
 # سیاست نسخه و وابستگی‌ها
 
 ## نسخه‌های پشتیبانی‌شده
-- Python: 3.12.x؛ نسخه پروژه در `pyproject.toml` محدود به `>=3.12,<3.13` است.
-- Node.js: 22.x در CI و توسعه؛ npm همراه Node.js 22.
-- PostgreSQL: image major نسخه 16؛ Redis: major نسخه 7.
+- Python: 3.12.16؛ نسخه پروژه در `pyproject.toml` محدود به `>=3.12,<3.13` است.
+- Node.js: 22.24.0؛ npm 10.9.9 (نسخه همراه Node.js در CI).
+- uv: 0.14.0 برای تولید و بررسی lockfile؛ PostgreSQL: image major نسخه 16؛ Redis: major نسخه 7.
 
 ## قواعد وابستگی
 - وابستگی مستقیم در manifest تعریف و نسخه حل‌شده در lockfile ثبت می‌شود.
