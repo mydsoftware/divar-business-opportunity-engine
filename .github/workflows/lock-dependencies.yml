@@ -39,6 +39,7 @@ jobs:
           uv run --locked pytest
           cd frontend
           npm ci
+          npm audit --audit-level=high
           npm run lint
           npm run build
       - name: Commit lockfiles when changed
