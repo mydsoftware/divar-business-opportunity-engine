@@ -58,3 +58,9 @@
 - اعتبارنامه `app/app` صرفاً برای محیط محلی و داده آزمایشی است؛ در محیط staging/production باید secret تصادفی و مجزا استفاده شود.
 - `APP_SECRET_KEY=replace-me` مقدار نمونه است و برای محیط عملیاتی معتبر نیست. Secret واقعی نباید در Git، image، log یا artifact قرار گیرد.
 - فایل `.env` از Git مستثنا است و فقط `.env.example` بدون secret واقعی commit می‌شود.
+
+## نتیجه ممیزی وابستگی‌های Frontend
+- نسخه اولیه Next.js 15.5.9 به‌همراه نسخه‌های transitive از PostCSS و Sharp دارای آسیب‌پذیری‌های گزارش‌شده بود.
+- Next.js به 15.5.31، PostCSS به 8.5.23 و Sharp به 0.35.6 ارتقا یافتند؛ override نسخه PostCSS در `frontend/package.json` ثبت شد.
+- lockfile npm مجدداً تولید شد و `npm audit` روی همان lockfile خروجی `found 0 vulnerabilities` داد.
+- CI اکنون `npm audit --audit-level=high` را به‌عنوان gate اجرا می‌کند.
