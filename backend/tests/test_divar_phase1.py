@@ -179,10 +179,9 @@ def test_postgres_repository_real_roundtrip_when_database_is_available():
 
     import psycopg
 
-    with psycopg.connect(dsn) as connection:
-        with connection.cursor() as cursor:
-            cursor.execute("DROP TABLE IF EXISTS ad_versions")
-            cursor.execute("DROP TABLE IF EXISTS ads")
+    with psycopg.connect(dsn) as connection, connection.cursor() as cursor:
+        cursor.execute("DROP TABLE IF EXISTS ad_versions")
+        cursor.execute("DROP TABLE IF EXISTS ads")
 
     repository = PostgresAdRepository(lambda: psycopg.connect(dsn))
     repository.initialize()
@@ -197,11 +196,10 @@ def test_postgres_repository_real_roundtrip_when_database_is_available():
     assert (created_third, changed_third) == (False, True)
     assert (created_fourth, changed_fourth) == (False, True)
 
-    with psycopg.connect(dsn) as connection:
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT COUNT(*) FROM ads")
-            assert cursor.fetchone()[0] == 1
-            cursor.execute("SELECT version_number FROM ad_versions ORDER BY version_number")
-            assert [row[0] for row in cursor.fetchall()] == [1, 2, 3]
-            cursor.execute("DROP TABLE ad_versions")
-            cursor.execute("DROP TABLE ads")
+    with psycopg.connect(dsn) as connection, connection.cursor() as cursor:
+        cursor.execute("SELECT COUNT(*) FROM ads")
+        assert cursor.fetchone()[0] == 1
+        cursor.execute("SELECT version_number FROM ad_versions ORDER BY version_number")
+        assert [row[0] for row in cursor.fetchall()] == [1, 2, 3]
+        cursor.execute("DROP TABLE ad_versions")
+        cursor.execute("DROP TABLE ads")
