@@ -37,14 +37,14 @@ Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object
 طراحی پرداخت، callback، مجوز دانلود، ذخیره‌سازی خصوصی و تهدیدهای اصلی در [بازبینی امنیتی](docs/security/payment-and-files.md) ثبت شده است. این کنترل‌ها تا زمان پیاده‌سازی و اجرای تست‌های منفی، کنترل عملیاتی محسوب نمی‌شوند.
 
 ## نسخه‌ها و تست
-- Python 3.12.x، Node.js 22.x، PostgreSQL 16 و Redis 7.
+- Python 3.12.16، Node.js 22.24.0/npm 10.9.9، uv 0.14.0، PostgreSQL 16 و Redis 7.
 - قراردادهای API نسخه v1 و DTOهای Pydantic در `backend/app/schemas.py`.
 - راهنمای وابستگی‌ها در [dependency policy](docs/architecture/dependency-policy.md)؛ lockfileهای Python و npm در مخزن ثبت شده‌اند.
 - اجرای Backend: `uv sync --locked --extra dev && uv run --locked ruff check backend && uv run --locked pytest`.
 - اجرای Frontend: `cd frontend && npm ci && npm run lint && npm run build`.
 
 ## وضعیت توسعه
-فاز صفر تکمیل شده است: قراردادهای API و Pydantic، lockfileها، CI قفل‌شده و بازبینی امنیتی طراحی ثبت شده‌اند. `npm audit` روی lockfile نهایی ۰ آسیب‌پذیری گزارش کرده است. Collector، دیتابیس دامنه، سفارش، پرداخت و تولید محصول هنوز پیاده‌سازی نشده‌اند و در فازهای بعد قرار دارند. اسکلت API، DTOهای Pydantic، تست اعتبارسنجی و مستندات امنیتی طراحی اضافه شده‌اند. Collector، دیتابیس دامنه، سفارش، پرداخت و تولید محصول هنوز پیاده‌سازی نشده‌اند.
+فاز صفر تکمیل شده است: قراردادهای API و Pydantic، lockfileها، CI قفل‌شده و بازبینی امنیتی طراحی ثبت شده‌اند. `npm audit` روی lockfile نهایی ۰ آسیب‌پذیری گزارش کرده است. Collector، دیتابیس دامنه، سفارش، پرداخت و تولید محصول هنوز پیاده‌سازی نشده‌اند و در فازهای بعد قرار دارند.
 
 ## اسناد
 - [نمای کلی معماری](docs/architecture/overview.md)
