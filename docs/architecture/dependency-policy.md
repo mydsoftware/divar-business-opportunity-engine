@@ -2,16 +2,21 @@
 
 ## نسخه‌های پشتیبانی‌شده
 - Python: 3.12.x؛ نسخه پروژه در `pyproject.toml` محدود به `>=3.12,<3.13` است.
-- Node.js: 22.x در CI و توسعه.
-- npm: نسخه همراه Node.js 22 در runner؛ در زمان تولید lockfile نسخه دقیق ثبت می‌شود.
+- Node.js: 22.x در CI و توسعه؛ npm همراه Node.js 22.
 - PostgreSQL: image major نسخه 16؛ Redis: major نسخه 7.
 
 ## قواعد وابستگی
-- وابستگی مستقیم باید در manifest با بازه سازگار تعریف شود و نسخه حل‌شده در lockfile ثبت گردد.
-- نصب CI باید از lockfile استفاده کند؛ `npm ci` برای frontend و `uv sync --locked` برای backend.
-- تغییر dependency با lockfile متناظر، تست و بازبینی امنیتی همراه است.
+- وابستگی مستقیم در manifest تعریف و نسخه حل‌شده در lockfile ثبت می‌شود.
+- Backend با `uv sync --locked --extra dev` و Frontend با `npm ci` نصب می‌شود.
+- تغییر dependency باید همراه manifest، lockfile، تست و بازبینی امنیتی باشد.
 - نصب package از URL یا Git ref شناور در محیط production ممنوع است؛ hash/commit ثابت لازم است.
-- به‌روزرسانی عمده به‌صورت PR مستقل و با اجرای کامل CI انجام می‌شود.
+- به‌روزرسانی عمده به‌صورت تغییر مستقل و با اجرای کامل CI انجام می‌شود.
+- ابزار تولید lockfile در workflow جداگانه اجرا می‌شود؛ GITHUB_TOKEN فقط در مرحله نهایی commit/push در دسترس است.
 
-## وضعیت فعلی
-Manifestهای اولیه وجود دارند، اما در زمان ثبت این سند `package-lock.json` و `uv.lock` در مخزن موجود نیستند. بنابراین CI فعلی هنوز نصب کاملاً lockfile-based انجام نمی‌دهد. این دو lockfile باید پیش از پذیرش نهایی فاز صفر تولید و commit شوند؛ این وضعیت عمداً به‌عنوان کار باز ثبت شده است و موفقیت CI جایگزین lockfile نیست.
+## Lockfiles ثبت‌شده
+- `uv.lock`: وابستگی‌های Python و گروه dev.
+- `frontend/package-lock.json`: وابستگی‌های مستقیم و transitives npm.
+- CI نصب lockfile-based را اجباری کرده و در صورت نبود lockfile شکست می‌خورد.
+
+## وضعیت ممیزی امنیت وابستگی‌ها
+Lockfileها تولید و در مخزن commit شده‌اند. اولین اجرای npm install هشدار ۳ آسیب‌پذیری (۲ High و ۱ Critical) گزارش کرد. نام بسته‌ها و نسخه‌های آسیب‌پذیر در حال بررسی از خروجی دقیق `npm audit` هستند؛ تا رفع و ممیزی مجدد، این هشدار باز محسوب می‌شود و انتشار production مجاز نیست.
