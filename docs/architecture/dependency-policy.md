@@ -18,5 +18,10 @@
 - `frontend/package-lock.json`: وابستگی‌های مستقیم و transitives npm.
 - CI نصب lockfile-based را اجباری کرده و در صورت نبود lockfile شکست می‌خورد.
 
-## وضعیت ممیزی امنیت وابستگی‌ها
-Lockfileها تولید و در مخزن commit شده‌اند. نسخه اولیه Next.js (15.5.9) از سوی `npm audit` به‌همراه PostCSS و Sharp دارای ۳ آسیب‌پذیری (۲ High و ۱ Critical) گزارش شد. مسیر اصلاح انتخاب‌شده ارتقا به نسخه patch امن 15.5.31 است؛ قفل وابستگی‌ها مجدداً تولید می‌شود و CI با `npm audit --audit-level=high` انتشار تغییرات آسیب‌پذیر را مسدود می‌کند. وضعیت نهایی فقط پس از اجرای audit روی lockfile جدید تأیید خواهد شد.
+## نتیجه ممیزی امنیت وابستگی‌ها
+- Next.js به نسخه patch امن `15.5.31` ارتقا یافت.
+- PostCSS با override نسخه امن `8.5.23` قفل شد.
+- Sharp به نسخه امن `0.35.6` به‌روزرسانی شد.
+- `uv.lock` و `frontend/package-lock.json` در مخزن commit شده‌اند.
+- اجرای واقعی `npm audit` روی lockfile نهایی: **۰ آسیب‌پذیری**.
+- CI و workflow تولید lockfile هر دو `npm audit --audit-level=high` را اجرا می‌کنند؛ هر آسیب‌پذیری High/Critical موجب شکست می‌شود.
