@@ -47,6 +47,7 @@ Adapter حق ندارد مدل Business، Opportunity، Customer یا Order را
 ## پیاده‌سازی فاز یک
 - `backend/app/divar_adapter.py`: NormalizedAd، parser HTML/JSON-LD، client و collection service.
 - `backend/app/persistence/postgres_ads.py`: ذخیره وضعیت جاری و تاریخچه تغییر محتوا.
+- `backend/app/ingestion/divar.py`: اتصال client، parser و repository؛ شمارش collected/created/updated/unchanged.
 - `backend/migrations/001_ads_and_history.sql`: schema جداول ads و ad_versions.
 - `backend/tests/fixtures/`: fixtureهای جست‌وجو و جزئیات آگهی.
 - `backend/tests/test_divar_phase1.py`: تست parser، fingerprint، کنترل client و repository.
@@ -78,4 +79,4 @@ Adapter حق ندارد مدل Business، Opportunity، Customer یا Order را
 | `.github/workflows/tests.yml` | CI مبتنی بر unittest/Tkinter | کپی نشود |
 
 ## محدودیت تست و اقتباس
-هیچ کد اجرایی از مخزن مبدأ کپی نشده است. تست parser از fixtureهای HTML استفاده می‌کند و scraping زنده دیوار در CI اجرا نمی‌شود. تست repository هم با fake و هم با PostgreSQL 16 واقعی در CI اجرا شده است. درایور psycopg 3 در extra اختیاری postgres تعریف شده و با uv.lock مدیریت می‌شود.
+هیچ کد اجرایی از مخزن مبدأ کپی نشده است. سرویس ingestion خروجی parser را به repository متصل می‌کند؛ endpoint عمومی برای اجرای collector اضافه نشده، چون لایه احراز هویت/مجوز ادمین هنوز در فازهای بعدی است. تست parser و ingestion از fixtureهای HTML استفاده می‌کند و scraping زنده دیوار در CI اجرا نمی‌شود. تست repository هم با fake و هم با PostgreSQL 16 واقعی در CI اجرا شده است. درایور psycopg 3 در extra اختیاری postgres تعریف شده و با uv.lock مدیریت می‌شود.

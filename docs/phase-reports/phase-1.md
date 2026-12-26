@@ -7,6 +7,7 @@
 - HTTP client مبتنی بر urllib با حداقل فاصله درخواست ۳ ثانیه، سقف ۲۰ درخواست، timeout پانزده ثانیه و سقف پاسخ ۳ مگابایت.
 - توقف کلاینت در 429 و پاسخ‌های محدودکننده 401/403/451؛ بدون retry خودکار.
 - PostgreSQL repository و migration شامل ads و ad_versions.
+- سرویس ingestion برای اتصال client/parser به repository و ارائه شمارنده‌های collected/created/updated/unchanged.
 - Dedup بر اساس (source, source_record_id) و history فقط هنگام تغییر fingerprint.
 - fixtureهای HTML و تست‌های parser/client/repository.
 
@@ -21,4 +22,4 @@
 شماره تماس، اطلاعات پشت login و داده خصوصی در مدل یا parser وجود ندارد. فقط میزبان HTTPS دیوار پذیرفته می‌شود. CAPTCHA، کنترل دسترسی یا محدودیت حفاظتی دور زده نمی‌شود. داده عمومی آگهی به‌تنهایی مجوز تماس تبلیغاتی نیست.
 
 ## معیار پذیرش
-parser، fingerprint، سقف درخواست، توقف دستی، dedup و ثبت history با تست‌های خودکار پوشش داده شده‌اند. CI شاخه PR: Ruff و ۲۵ تست Backend موفق؛ npm audit، TypeScript و Next.js production build نیز موفق. اتصال واقعی PostgreSQL 16 در CI آزمایش شده است؛ scraping زنده اجرا نشده است.
+parser، fingerprint، سقف درخواست، توقف دستی، dedup و ثبت history با تست‌های خودکار پوشش داده شده‌اند. CI شاخه PR: Ruff و ۲۶ تست Backend موفق؛ npm audit، TypeScript و Next.js production build نیز موفق. اتصال واقعی PostgreSQL 16 در CI آزمایش شده است؛ scraping زنده اجرا نشده است.

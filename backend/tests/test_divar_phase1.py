@@ -205,3 +205,37 @@ def test_postgres_repository_real_roundtrip_when_database_is_available():
         assert [row[0] for row in cursor.fetchall()] == [1, 2, 3]
         cursor.execute("DROP TABLE ad_versions")
         cursor.execute("DROP TABLE ads")
+
+
+
+def test_ingestion_service_connects_parser_to_repository():
+    from app.ingestion.divar import DivarIngestionService
+
+    html = (FIXTURES / "divar_search.html").read_text(encoding="utf-8")
+
+    class StubClient:
+        async def fetch_search_html(self, _url):
+            return html
+
+    class MemoryRepository:
+        def __init__(self):
+            self.rows = {}
+
+        def save(self, ad):
+            current = self.rows.get(ad.source_record_id)
+            if current is None:
+                self.rows[ad.source_record_id] = ad.content_fingerprint
+                return ad.id, True, True
+            if current == ad.content_fingerprint:
+                return ad.id, False, False
+            self.rows[ad.source_record_id] = ad.content_fingerprint
+            return ad.id, False, True
+
+    repository = MemoryRepository()
+    service = DivarIngestionService(client=StubClient(), repository=repository)
+    first = asyncio.run(service.ingest("https://divar.ir/s/tehran"))
+    second = asyncio.run(service.ingest("https://divar.ir/s/tehran"))
+
+    assert (first.collected, first.created, first.updated, first.unchanged) == (2, 2, 0, 0)
+    assert (second.collected, second.created, second.updated, second.unchanged) == (2, 0, 0, 2)
+    assert len(repository.rows) == 2

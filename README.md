@@ -37,7 +37,7 @@ Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object
 طراحی پرداخت، callback، مجوز دانلود، ذخیره‌سازی خصوصی و تهدیدهای اصلی در [بازبینی امنیتی](docs/security/payment-and-files.md) ثبت شده است. این کنترل‌ها تا زمان پیاده‌سازی و اجرای تست‌های منفی، کنترل عملیاتی محسوب نمی‌شوند.
 
 ## فاز یک: دریافت و استانداردسازی
-- Adapter مستقل با parser HTML/JSON-LD و مدل NormalizedAd.
+- Adapter مستقل با parser HTML/JSON-LD، مدل NormalizedAd و سرویس ingestion متصل به PostgreSQL.
 - کنترل نرخ درخواست، سقف تعداد، timeout و توقف fail-closed.
 - PostgreSQL tables: ads و ad_versions.
 - Dedup شناسه منبع و تاریخچه fingerprint محتوا.
@@ -48,7 +48,7 @@ Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object
 ```powershell
 uv sync --locked --extra dev --extra postgres
 ```
-اتصال از طریق DATABASE_URL انجام می‌شود؛ هیچ credential واقعی در مخزن قرار ندهید. migration `backend/migrations/001_ads_and_history.sql` را روی دیتابیس توسعه اجرا کنید.
+اتصال با DSN استاندارد `postgresql://...` از متغیر DATABASE_URL انجام می‌شود؛ هیچ credential واقعی در مخزن قرار ندهید. برای اجرای migration در PowerShell: `backend/migrations/001_ads_and_history.sql` را روی دیتابیس توسعه اجرا کنید.
 
 ## نسخه‌ها و تست
 - Python 3.12.16، Node.js 22.24.0/npm 10.9.9، uv 0.14.0، PostgreSQL 16 و Redis 7.
@@ -57,7 +57,7 @@ uv sync --locked --extra dev --extra postgres
 - اجرای Backend: `uv sync --locked --extra dev --extra postgres && uv run --locked ruff check backend && uv run --locked pytest`.
 - اجرای Frontend: `cd frontend && npm ci && npm run lint && npm run build`.
 
-درایور psycopg 3 به‌صورت extra اختیاری postgres در pyproject.toml تعریف و در uv.lock قفل می‌شود. نصب محیط توسعه/دیتابیس با دستور بالا انجام می‌شود. تست‌های parser با HTML fixtures اجرا می‌شوند؛ scraping زنده بخشی از CI نیست. تست persistence روی PostgreSQL 16 واقعی در CI اجرا می‌شود.
+درایور psycopg 3 به‌صورت extra اختیاری postgres در pyproject.toml تعریف و در uv.lock قفل می‌شود. نصب محیط توسعه/دیتابیس با دستور بالا انجام می‌شود. تست‌های parser و ingestion با HTML fixtures اجرا می‌شوند؛ scraping زنده بخشی از CI نیست. تست persistence روی PostgreSQL 16 واقعی در CI اجرا می‌شود.
 
 ## اسناد
 - [نمای کلی معماری](docs/architecture/overview.md)
