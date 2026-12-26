@@ -42,6 +42,8 @@ def test_fingerprint_is_stable_after_whitespace_normalization():
 @pytest.mark.parametrize("url", [
     "http://divar.ir/v/a/abc123",
     "https://example.com/v/a/abc123",
+    "https://evil@divar.ir/v/a/abc123",
+    "https://divar.ir:444/v/a/abc123",
     "https://divar.ir/search/abc123",
 ])
 def test_ad_url_validation(url):

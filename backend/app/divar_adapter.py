@@ -58,7 +58,9 @@ class NormalizedAd(BaseModel):
 def extract_ad_id(url: str) -> str:
     parts = urlsplit(url)
     segments = [x for x in parts.path.split("/") if x]
-    if parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS or parts.port not in (None, 443):
+    if (parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS
+            or parts.port not in (None, 443) or parts.username is not None
+            or parts.password is not None):
         raise ValueError("فقط HTTPS عمومی divar.ir پذیرفته می‌شود")
     if len(segments) < 3 or segments[0] != "v":
         raise ValueError("URL جزئیات آگهی معتبر نیست")
@@ -189,8 +191,11 @@ class DivarRateLimitError(DivarClientError):
 
 class _SameHostRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if urlsplit(newurl).scheme != "https" or urlsplit(newurl).hostname not in ALLOWED_HOSTS:
-            raise DivarClientError("تغییرمسیر به میزبان غیرمجاز رد شد")
+        target = urlsplit(newurl)
+        if (target.scheme != "https" or target.hostname not in ALLOWED_HOSTS
+                or target.port not in (None, 443) or target.username is not None
+                or target.password is not None):
+            raise DivarClientError("تغییرمسیر به مقصد غیرمجاز رد شد")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
