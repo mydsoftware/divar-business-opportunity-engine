@@ -55,9 +55,9 @@ try {
     $sqlPassword = $appPassword.Replace("'", "''")
 
     if (($roleExists | Out-String).Trim() -eq "1") {
-        $roleSql = "ALTER ROLE app WITH LOGIN PASSWORD '$sqlPassword';"
+        $roleSql = "ALTER ROLE app WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '$sqlPassword';"
     } else {
-        $roleSql = "CREATE ROLE app LOGIN PASSWORD '$sqlPassword';"
+        $roleSql = "CREATE ROLE app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '$sqlPassword';"
     }
     # Send the password-bearing SQL over stdin rather than exposing it in the psql command line.
     $roleSql | & $psql @psqlArgs
