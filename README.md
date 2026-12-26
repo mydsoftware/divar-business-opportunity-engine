@@ -20,7 +20,7 @@
 - توسعه و تست محلی؛ بهره‌برداری نهایی روی سرور آنلاین.
 
 ## معماری
-Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object Storage. جزئیات در [معماری](docs/architecture/overview.md) و [قراردادهای داده](docs/architecture/data-contracts.md) آمده است.
+Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object Storage. جزئیات در [معماری](docs/architecture/overview.md)، [قراردادهای داده](docs/architecture/data-contracts.md) و [قرارداد API](docs/architecture/api-contracts.md) آمده است.
 
 ## استفاده مجدد از divar-browser
 این مخزن Fork پروژه `mydsoftware/divar-browser` نیست. مخزن مبدأ مستقل باقی می‌ماند. قابلیت‌های عمومی و قابل اقتباس پس از ممیزی، در یک Adapter مستقل در این پروژه پیاده‌سازی می‌شوند. رابط Tkinter، منطق پیام‌رسانی و مدیریت پروفایل‌های ارسال منتقل نمی‌شوند. جزئیات در [سیاست اقتباس](docs/architecture/divar-adapter.md).
@@ -33,12 +33,25 @@ Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object
 - ارتباط بازاریابی فقط از مسیر مجاز و با رضایت مخاطب انجام می‌شود.
 - CAPTCHA، کنترل دسترسی یا محدودیت حفاظتی منبع دور زده نمی‌شود؛ در پاسخ 429 جمع‌آوری متوقف می‌شود.
 
+## امنیت پرداخت و فایل
+طراحی پرداخت، callback، مجوز دانلود، ذخیره‌سازی خصوصی و تهدیدهای اصلی در [بازبینی امنیتی](docs/security/payment-and-files.md) ثبت شده است. این کنترل‌ها تا زمان پیاده‌سازی و اجرای تست‌های منفی، کنترل عملیاتی محسوب نمی‌شوند.
+
+## نسخه‌ها و تست
+- Python 3.12.x، Node.js 22.x، PostgreSQL 16 و Redis 7.
+- قراردادهای API نسخه v1 و DTOهای Pydantic در `backend/app/schemas.py`.
+- راهنمای وابستگی‌ها در [dependency policy](docs/architecture/dependency-policy.md).
+- اجرای Backend: `pip install -e ".[dev]" && ruff check backend && pytest`.
+- اجرای Frontend: `cd frontend && npm install && npm run build` (تا زمان اضافه‌شدن lockfile؛ پس از آن CI به `npm ci` تغییر می‌کند).
+
 ## وضعیت توسعه
-مخزن تازه ایجاد شده است. فاز صفر شامل مستندسازی، قراردادهای دامنه، ممیزی قابلیت‌های قابل اقتباس و آماده‌سازی ساختار اجرایی است. هنوز هیچ قابلیت نرم‌افزاری یا تستی را نباید پیاده‌سازی‌شده فرض کرد.
+فاز صفر در حال تکمیل است. اسکلت API، DTOهای Pydantic، تست اعتبارسنجی و مستندات امنیتی طراحی اضافه شده‌اند. Collector، دیتابیس دامنه، سفارش، پرداخت و تولید محصول هنوز پیاده‌سازی نشده‌اند.
 
 ## اسناد
 - [نمای کلی معماری](docs/architecture/overview.md)
 - [قراردادهای داده](docs/architecture/data-contracts.md)
+- [قرارداد API v1](docs/architecture/api-contracts.md)
+- [سیاست نسخه و وابستگی‌ها](docs/architecture/dependency-policy.md)
+- [بازبینی امنیتی پرداخت و فایل](docs/security/payment-and-files.md)
 - [Adapter دیوار و سیاست استفاده مجدد](docs/architecture/divar-adapter.md)
 - [نقشه راه و معیارهای پذیرش](docs/roadmap.md)
 - [Idea Hub — IDEA-0049](https://github.com/mydsoftware/idea-hub/blob/main/ideas/business/IDEA-0049-divar-business-opportunity-engine.md)
