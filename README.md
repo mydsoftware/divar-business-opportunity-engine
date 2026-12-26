@@ -46,7 +46,7 @@ Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object
 ### نصب درایور PostgreSQL
 در محیط اجرای Backend:
 ```powershell
-python -m pip install "psycopg[binary]>=3.2,<4"
+uv sync --locked --extra dev --extra postgres
 ```
 اتصال از طریق DATABASE_URL انجام می‌شود؛ هیچ credential واقعی در مخزن قرار ندهید. migration `backend/migrations/001_ads_and_history.sql` را روی دیتابیس توسعه اجرا کنید.
 
@@ -54,10 +54,10 @@ python -m pip install "psycopg[binary]>=3.2,<4"
 - Python 3.12.16، Node.js 22.24.0/npm 10.9.9، uv 0.14.0، PostgreSQL 16 و Redis 7.
 - قراردادهای API نسخه v1 و DTOهای Pydantic در `backend/app/schemas.py`.
 - راهنمای وابستگی‌ها در [dependency policy](docs/architecture/dependency-policy.md)؛ lockfileهای Python و npm در مخزن ثبت شده‌اند.
-- اجرای Backend: `uv sync --locked --extra dev && uv run --locked ruff check backend && uv run --locked pytest`.
+- اجرای Backend: `uv sync --locked --extra dev --extra postgres && uv run --locked ruff check backend && uv run --locked pytest`.
 - اجرای Frontend: `cd frontend && npm ci && npm run lint && npm run build`.
 
-تست‌های فاز یک از HTML fixtures استفاده می‌کنند؛ scraping زنده بخشی از CI نیست. درایور psycopg در این فاز به lockfile اضافه نشده و باید در محیط اجرای PostgreSQL نصب شود.
+درایور psycopg 3 به‌صورت extra اختیاری postgres در pyproject.toml تعریف و در uv.lock قفل می‌شود. نصب محیط توسعه/دیتابیس با دستور بالا انجام می‌شود. تست‌های فاز یک از HTML fixtures استفاده می‌کنند؛ scraping زنده و اتصال به PostgreSQL واقعی بخشی از CI نیست.
 
 ## اسناد
 - [نمای کلی معماری](docs/architecture/overview.md)

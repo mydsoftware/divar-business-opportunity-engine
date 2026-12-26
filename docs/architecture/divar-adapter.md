@@ -78,4 +78,4 @@ Adapter حق ندارد مدل Business، Opportunity، Customer یا Order را
 | `.github/workflows/tests.yml` | CI مبتنی بر unittest/Tkinter | کپی نشود |
 
 ## محدودیت تست و اقتباس
-هیچ کد اجرایی از مخزن مبدأ کپی نشده است. تست‌های فعلی از fixtureهای HTML استفاده می‌کنند؛ تست زنده دیوار و PostgreSQL واقعی هنوز اجرا نشده‌اند. درایور psycopg 3 باید در محیط اجرا نصب شود و در این فاز به lockfile افزوده نشده است.
+هیچ کد اجرایی از مخزن مبدأ کپی نشده است. تست‌های فعلی از fixtureهای HTML استفاده می‌کنند؛ تست زنده دیوار و PostgreSQL واقعی هنوز اجرا نشده‌اند. درایور psycopg 3 در extra اختیاری postgres تعریف شده و با uv.lock مدیریت می‌شود.

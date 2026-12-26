@@ -25,3 +25,11 @@
 - `uv.lock` و `frontend/package-lock.json` در مخزن commit شده‌اند.
 - اجرای واقعی `npm audit` روی lockfile نهایی: **۰ آسیب‌پذیری**.
 - CI و workflow تولید lockfile هر دو `npm audit --audit-level=high` را اجرا می‌کنند؛ هر آسیب‌پذیری High/Critical موجب شکست می‌شود.
+
+
+## PostgreSQL driver
+درایور psycopg 3 در extra اختیاری `postgres` تعریف شده است. برای نصب محیط دیتابیس:
+```powershell
+uv sync --locked --extra dev --extra postgres
+```
+CI نیز این extra را نصب می‌کند تا نصب reproducible آن اعتبارسنجی شود.

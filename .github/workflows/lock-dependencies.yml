@@ -2,7 +2,7 @@ name: Generate dependency lockfiles
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'phase-1/**']
     paths:
       - 'pyproject.toml'
       - 'backend/app/schemas.py'
@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: dependency-lockfiles-main
+  group: dependency-lockfiles-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -43,7 +43,7 @@ jobs:
           npm audit fix
       - name: Verify locked dependency installation and tests
         run: |
-          uv sync --locked --extra dev
+          uv sync --locked --extra dev --extra postgres
           uv run --locked ruff check backend
           uv run --locked pytest
           cd frontend
@@ -63,7 +63,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "build: refresh reproducible dependency lockfiles"
-          git reset --hard HEAD
-          git fetch origin main
-          git rebase origin/main
-          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" push origin HEAD:main
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" push origin "HEAD:${GITHUB_REF_NAME}"

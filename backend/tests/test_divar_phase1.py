@@ -160,3 +160,10 @@ def test_repository_deduplicates_unchanged_content_and_versions_changes():
     assert len(db.versions) == 2
     assert db.seen == 1
     assert db.commits == 3
+
+
+
+def test_postgres_extra_driver_is_installed_in_ci():
+    import psycopg
+
+    assert psycopg.__version__
