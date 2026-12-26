@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 
+from app.schemas import ApiVersionResponse, HealthResponse
+
 app = FastAPI(
     title="Business Opportunity Engine API",
     description="API سامانه فرصت‌یابی تجاری و فروش خدمات دیجیتال",
@@ -7,11 +9,11 @@ app = FastAPI(
 )
 
 
-@app.get("/health", tags=["system"])
-def health() -> dict[str, str]:
-    return {"status": "ok", "service": "business-opportunity-engine"}
+@app.get("/health", tags=["system"], response_model=HealthResponse)
+def health() -> HealthResponse:
+    return HealthResponse(status="ok", service="business-opportunity-engine")
 
 
-@app.get("/api/v1", tags=["system"])
-def api_root() -> dict[str, str]:
-    return {"name": "Business Opportunity Engine", "api_version": "v1"}
+@app.get("/api/v1", tags=["system"], response_model=ApiVersionResponse)
+def api_root() -> ApiVersionResponse:
+    return ApiVersionResponse(name="Business Opportunity Engine", api_version="v1")
