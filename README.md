@@ -57,7 +57,7 @@ uv sync --locked --extra dev --extra postgres
 - اجرای Backend: `uv sync --locked --extra dev --extra postgres && uv run --locked ruff check backend && uv run --locked pytest`.
 - اجرای Frontend: `cd frontend && npm ci && npm run lint && npm run build`.
 
-درایور psycopg 3 به‌صورت extra اختیاری postgres در pyproject.toml تعریف و در uv.lock قفل می‌شود. نصب محیط توسعه/دیتابیس با دستور بالا انجام می‌شود. تست‌های فاز یک از HTML fixtures استفاده می‌کنند؛ scraping زنده و اتصال به PostgreSQL واقعی بخشی از CI نیست.
+درایور psycopg 3 به‌صورت extra اختیاری postgres در pyproject.toml تعریف و در uv.lock قفل می‌شود. نصب محیط توسعه/دیتابیس با دستور بالا انجام می‌شود. تست‌های parser با HTML fixtures اجرا می‌شوند؛ scraping زنده بخشی از CI نیست. تست persistence روی PostgreSQL 16 واقعی در CI اجرا می‌شود.
 
 ## اسناد
 - [نمای کلی معماری](docs/architecture/overview.md)
