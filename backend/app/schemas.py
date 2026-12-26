@@ -1,7 +1,6 @@
 """Stable API v1 DTOs. Domain persistence models are intentionally separate."""
 from __future__ import annotations
 
-from datetime import datetime
 from enum import StrEnum
 from typing import Any, Literal
 from uuid import UUID
