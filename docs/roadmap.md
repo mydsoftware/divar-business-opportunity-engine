@@ -11,7 +11,7 @@
 - [x] نسخه‌های پشتیبانی‌شده Python 3.12، Node 22، PostgreSQL 16 و Redis 7 تعیین شد.
 - [x] lockfileهای `uv.lock` و `frontend/package-lock.json` تولید، اعتبارسنجی و در مخزن commit شدند.
 - [x] بازبینی امنیتی طراحی پرداخت، callback، مجوز مالکیت سفارش و تحویل فایل مستند شد.
-- [ ] ممیزی npm audit و رفع آسیب‌پذیری‌های High/Critical؛ هشدار اولیه ۲ High و ۱ Critical.
+- [x] ممیزی npm audit و رفع آسیب‌پذیری‌ها؛ نسخه‌های Next.js/PostCSS/Sharp اصلاح و خروجی نهایی ۰ آسیب‌پذیری شد.
 - [x] skeleton backend/frontend، Docker Compose و CI اولیه وجود دارد.
 
 ### معیار پایان فاز صفر
