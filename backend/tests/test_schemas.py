@@ -88,3 +88,18 @@ def test_opportunity_score_is_bounded() -> None:
             score=101, score_version="1", reasons=["evidence"], status="new",
             assessed_at=datetime.now(UTC),
         )
+
+
+def test_order_timestamps_must_include_timezone() -> None:
+    with pytest.raises(ValidationError):
+        OrderRead(
+            id=uuid4(),
+            service_code="website_builder",
+            service_version="1.0",
+            status="processing",
+            total_minor=100,
+            paid_minor=0,
+            currency="IRR",
+            created_at="2026-12-26T08:00:00",
+            updated_at=datetime.now(UTC),
+        )
