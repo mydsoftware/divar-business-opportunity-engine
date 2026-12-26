@@ -1,0 +1,57 @@
+name: Generate dependency lockfiles
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dependency-lockfiles-main
+  cancel-in-progress: false
+
+jobs:
+  lock:
+    if: ${{ !hashFiles('uv.lock') || !hashFiles('frontend/package-lock.json') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Generate Python lockfile
+        run: |
+          python -m pip install --upgrade uv
+          uv lock
+      - name: Generate npm lockfile without running package scripts
+        working-directory: frontend
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Verify locked dependency installation and tests
+        run: |
+          uv sync --locked --extra dev
+          uv run --locked ruff check backend
+          uv run --locked pytest
+          cd frontend
+          npm ci
+          npm run lint
+          npm run build
+      - name: Commit lockfiles when changed
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add uv.lock frontend/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfiles are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: add reproducible dependency lockfiles"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" push origin HEAD:main
