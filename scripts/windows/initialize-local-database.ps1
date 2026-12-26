@@ -11,7 +11,8 @@ if (-not $service) {
 if ($service.Status -ne "Running") {
     Write-Host "Starting PostgreSQL service..."
     Start-Service -Name $serviceName
-    (Get-Service -Name $serviceName).WaitForStatus("Running", [TimeSpan]::FromSeconds(30))
+    $service = Get-Service -Name $serviceName
+    $service.WaitForStatus([System.ServiceProcess.ServiceControllerStatus]::Running, [TimeSpan]::FromSeconds(30))
 }
 
 $binDirectory = "C:\Program Files\PostgreSQL\16\bin"
@@ -47,7 +48,7 @@ try {
     $roleExists = & $psql @psqlArgs -c "SELECT 1 FROM pg_roles WHERE rolname = 'app';"
     if ($LASTEXITCODE -ne 0) { throw "Could not inspect PostgreSQL roles." }
 
-    $randomBytes = New-Object byte[] 32
+    [byte[]]$randomBytes = New-Object -TypeName System.Byte[] -ArgumentList 32
     $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
     try { $rng.GetBytes($randomBytes) } finally { $rng.Dispose() }
     $appPassword = [Convert]::ToBase64String($randomBytes).TrimEnd("=").Replace("+", "-").Replace("/", "_")
@@ -58,7 +59,8 @@ try {
     } else {
         $roleSql = "CREATE ROLE app LOGIN PASSWORD '$sqlPassword';"
     }
-    & $psql @psqlArgs -c $roleSql
+    # Send the password-bearing SQL over stdin rather than exposing it in the psql command line.
+    $roleSql | & $psql @psqlArgs
     if ($LASTEXITCODE -ne 0) { throw "Could not create or update the app database role." }
 
     $databaseExists = & $psql @psqlArgs -c "SELECT 1 FROM pg_database WHERE datname = 'business_engine';"
@@ -94,7 +96,7 @@ try {
     }
     if (-not $databaseUrlWritten) { $lines.Add($databaseUrl) }
 
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $utf8NoBom = New-Object -TypeName System.Text.UTF8Encoding -ArgumentList $false
     [System.IO.File]::WriteAllText($envPath, ($lines -join [Environment]::NewLine) + [Environment]::NewLine, $utf8NoBom)
 
     Write-Host "PostgreSQL role 'app' and database 'business_engine' are ready."

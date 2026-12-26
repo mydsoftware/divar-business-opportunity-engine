@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Self
+
 import pytest
 
 from app import database
@@ -14,7 +16,7 @@ class FakeConnection:
     def __init__(self) -> None:
         self.executed: str | None = None
 
-    def __enter__(self) -> FakeConnection:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_: object) -> None:
