@@ -6,6 +6,7 @@ on:
     paths:
       - 'pyproject.toml'
       - 'backend/app/schemas.py'
+      - 'backend/tests/test_database.py'
       - 'uv.lock'
       - 'frontend/package.json'
       - 'frontend/package-lock.json'
