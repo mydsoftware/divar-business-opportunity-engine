@@ -36,15 +36,38 @@ Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object
 ## امنیت پرداخت و فایل
 طراحی پرداخت، callback، مجوز دانلود، ذخیره‌سازی خصوصی و تهدیدهای اصلی در [بازبینی امنیتی](docs/security/payment-and-files.md) ثبت شده است. این کنترل‌ها تا زمان پیاده‌سازی و اجرای تست‌های منفی، کنترل عملیاتی محسوب نمی‌شوند.
 
+## فاز یک: دریافت و استانداردسازی
+- Adapter مستقل با parser HTML/JSON-LD، مدل NormalizedAd و سرویس ingestion متصل به PostgreSQL.
+- کنترل نرخ درخواست، سقف تعداد، timeout و توقف fail-closed.
+- PostgreSQL tables: ads و ad_versions.
+- Dedup شناسه منبع و تاریخچه fingerprint محتوا.
+- گزارش فاز: [docs/phase-reports/phase-1.md](docs/phase-reports/phase-1.md).
+
+### نصب درایور PostgreSQL
+در محیط اجرای Backend:
+```powershell
+uv sync --locked --extra dev --extra postgres
+```
+اتصال با DSN استاندارد `postgresql://...` از متغیر DATABASE_URL انجام می‌شود؛ هیچ credential واقعی در مخزن قرار ندهید. برای اجرای محلی:
+```powershell
+docker compose up -d postgres
+$env:DATABASE_URL = "postgresql://app:app@localhost:5432/business_engine"
+uv run --locked --extra postgres python -m app.commands.collect_divar --url "https://divar.ir/s/..."
+```
+این فرمان schema را به‌شکل idempotent آماده، یک صفحه جست‌وجوی عمومی را می‌خواند و جزئیات آگهی‌های همان صفحه را به‌صورت ترتیبی دریافت و ذخیره می‌کند. سقف پیش‌فرض ۲۰ درخواست و فاصله حداقل ۳ ثانیه است. برای اجرای migration مستقل:
+```powershell
+Get-Content .\backend\migrations\001_ads_and_history.sql -Raw | docker compose exec -T postgres psql -U app -d business_engine
+```
+
+
 ## نسخه‌ها و تست
 - Python 3.12.16، Node.js 22.24.0/npm 10.9.9، uv 0.14.0، PostgreSQL 16 و Redis 7.
 - قراردادهای API نسخه v1 و DTOهای Pydantic در `backend/app/schemas.py`.
 - راهنمای وابستگی‌ها در [dependency policy](docs/architecture/dependency-policy.md)؛ lockfileهای Python و npm در مخزن ثبت شده‌اند.
-- اجرای Backend: `uv sync --locked --extra dev && uv run --locked ruff check backend && uv run --locked pytest`.
+- اجرای Backend: `uv sync --locked --extra dev --extra postgres && uv run --locked ruff check backend && uv run --locked pytest`.
 - اجرای Frontend: `cd frontend && npm ci && npm run lint && npm run build`.
 
-## وضعیت توسعه
-فاز صفر تکمیل شده است: قراردادهای API و Pydantic، lockfileها، CI قفل‌شده و بازبینی امنیتی طراحی ثبت شده‌اند. `npm audit` روی lockfile نهایی ۰ آسیب‌پذیری گزارش کرده است. Collector، دیتابیس دامنه، سفارش، پرداخت و تولید محصول هنوز پیاده‌سازی نشده‌اند و در فازهای بعد قرار دارند.
+درایور psycopg 3 به‌صورت extra اختیاری postgres در pyproject.toml تعریف و در uv.lock قفل می‌شود. نصب محیط توسعه/دیتابیس با دستور بالا انجام می‌شود. تست‌های parser و ingestion با HTML fixtures اجرا می‌شوند؛ scraping زنده بخشی از CI نیست. تست persistence روی PostgreSQL 16 واقعی در CI اجرا می‌شود.
 
 ## اسناد
 - [نمای کلی معماری](docs/architecture/overview.md)
@@ -54,4 +77,5 @@ Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object
 - [بازبینی امنیتی پرداخت و فایل](docs/security/payment-and-files.md)
 - [Adapter دیوار و سیاست استفاده مجدد](docs/architecture/divar-adapter.md)
 - [نقشه راه و معیارهای پذیرش](docs/roadmap.md)
+- [گزارش فاز یک](docs/phase-reports/phase-1.md)
 - [Idea Hub — IDEA-0049](https://github.com/mydsoftware/idea-hub/blob/main/ideas/business/IDEA-0049-divar-business-opportunity-engine.md)

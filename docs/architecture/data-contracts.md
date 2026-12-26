@@ -1,29 +1,36 @@
 # قراردادهای داده دامنه
 
-این سند قرارداد سطح دامنه است؛ جزئیات فیزیکی PostgreSQL و migration در فازهای بعد تکمیل می‌شود.
-
 ## شناسه‌ها و زمان
 - شناسه رکوردها: UUIDv7 یا UUIDv4.
 - زمان‌ها: UTC با timezone صریح.
 - هر رکورد واردشده از منبع بیرونی باید `source`، `source_record_id`، `source_url` در صورت مجاز بودن، `observed_at` و `collected_at` داشته باشد.
 
-## موجودیت‌های اصلی
-
-### Ad
+## Ad / NormalizedAd
 | فیلد | نوع مفهومی | توضیح |
 |---|---|---|
 | id | UUID | شناسه داخلی |
-| source | enum | منبع داده |
-| source_record_id | string | شناسه آگهی در منبع، در صورت دسترس |
-| source_url | URL? | پیوند عمومی آگهی |
+| source | enum | منبع داده؛ فعلاً divar |
+| source_record_id | string | شناسه آگهی در منبع |
+| source_url | URL | پیوند عمومی آگهی |
 | title | string | عنوان مشاهده‌شده |
 | description | text? | متن عمومی آگهی |
 | category_path | string[] | مسیر دسته‌بندی |
 | location | object? | شهر/استان در حد داده عمومی |
 | observed_at | datetime | زمان مشاهده |
-| content_fingerprint | string | اثرانگشت نرمال‌شده برای deduplication |
+| collected_at | datetime | زمان دریافت |
+| content_fingerprint | SHA-256 | اثرانگشت نرمال‌شده برای deduplication |
 
-### Business
+NormalizedAd در `backend/app/divar_adapter.py` به‌صورت مدل strict پیاده‌سازی شده است. داده تماس خصوصی در این مدل وجود ندارد.
+
+## Ad persistence و history
+- جدول `ads`: یک رکورد جاری برای هر ترکیب source و source_record_id.
+- جدول `ad_versions`: snapshot هر نسخه محتوایی با version_number.
+- مشاهده بدون تغییر محتوا تاریخچه جدید نمی‌سازد و فقط last_seen_at را به‌روز می‌کند.
+- تغییر محتوا، نسخه جدید ثبت می‌کند؛ نسخه‌های قبلی overwrite نمی‌شوند.
+- fingerprint می‌تواند در طول زمان تکرار شود؛ شماره نسخه برای هر آگهی یکتا است.
+- جزئیات SQL در `backend/migrations/001_ads_and_history.sql`.
+
+## Business
 | فیلد | نوع مفهومی | توضیح |
 |---|---|---|
 | id | UUID | شناسه داخلی |
@@ -33,10 +40,10 @@
 | evidence | JSON | شواهد انتساب آگهی‌ها |
 | created_at | datetime | زمان ایجاد |
 
-### BusinessAdLink
+## BusinessAdLink
 پیوند چندبه‌چند آگهی و کسب‌وکار، همراه با confidence، روش تطبیق و شواهد. انتساب قطعی بدون شواهد کافی ممنوع است.
 
-### Opportunity
+## Opportunity
 | فیلد | نوع مفهومی | توضیح |
 |---|---|---|
 | id | UUID | شناسه |
@@ -50,13 +57,13 @@
 
 امتیاز، احتمال قطعی خرید یا نیاز اثبات‌شده نیست.
 
-### Customer & Consent
+## Customer & Consent
 اطلاعات مشتری فقط در زمان ورود داوطلبانه او به فرایند سفارش دریافت می‌شود. رضایت باید شامل purpose، channel، status، captured_at، source و withdrawal_at باشد. داده تماس آگهی‌دهندگان نباید به‌صورت بانک تماس وارد این موجودیت شود.
 
-### Service & Order
+## Service & Order
 Service شامل code، version، price، deposit_percent، input_schema، output_schema و فعال/غیرفعال بودن است. Order باید نسخه قیمت و شرایط زمان خرید را snapshot کند تا تغییر بعدی تعرفه سفارش قبلی را تغییر ندهد.
 
-### Payment
+## Payment
 - provider_reference
 - order_id
 - amount_minor
@@ -68,10 +75,10 @@ Service شامل code، version، price، deposit_percent، input_schema، outpu
 
 وضعیت پرداخت فقط با تأیید سمت سرور از درگاه یا ثبت مستند پرداخت مجاز تغییر می‌کند؛ redirect مرورگر به‌تنهایی اثبات پرداخت نیست.
 
-### Referral & Commission
+## Referral & Commission
 ارجاع فقط پس از درخواست و رضایت مشتری ثبت می‌شود. commission_rate/amount، provider، referral_status و شواهد پذیرش سفارش باید قابل حسابرسی باشد.
 
-### GeneratedAsset
+## GeneratedAsset
 شامل order_id، asset_type، object_key، checksum، generation_version، quality_status، created_at و release_status. لینک فایل باید زمان‌دار و پس از احراز مجوز تولید شود.
 
 ## وضعیت‌های سفارش
