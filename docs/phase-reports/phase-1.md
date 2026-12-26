@@ -21,4 +21,4 @@
 شماره تماس، اطلاعات پشت login و داده خصوصی در مدل یا parser وجود ندارد. فقط میزبان HTTPS دیوار پذیرفته می‌شود. CAPTCHA، کنترل دسترسی یا محدودیت حفاظتی دور زده نمی‌شود. داده عمومی آگهی به‌تنهایی مجوز تماس تبلیغاتی نیست.
 
 ## معیار پذیرش
-parser، fingerprint، سقف درخواست، توقف دستی، dedup و ثبت history با تست‌های خودکار پوشش داده شده‌اند. CI شاخه PR: Ruff و ۲۳ تست Backend موفق؛ npm audit، TypeScript و Next.js production build نیز موفق. اتصال واقعی PostgreSQL 16 در CI آزمایش شده است؛ scraping زنده اجرا نشده است.
+parser، fingerprint، سقف درخواست، توقف دستی، dedup و ثبت history با تست‌های خودکار پوشش داده شده‌اند. CI شاخه PR: Ruff و ۲۵ تست Backend موفق؛ npm audit، TypeScript و Next.js production build نیز موفق. اتصال واقعی PostgreSQL 16 در CI آزمایش شده است؛ scraping زنده اجرا نشده است.
