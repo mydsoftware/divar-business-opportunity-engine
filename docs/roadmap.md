@@ -15,7 +15,7 @@
 - [x] NormalizedAd و persistence metadata عمومی
 - [x] Deduplication و history تغییر محتوا
 - [x] تست parser، fixture، API و repository
-- [ ] CI شاخه فاز یک سبز شود.
+- [x] CI شاخه فاز یک روی Python 3.12.16 و 3.14 و Frontend سبز شد (Commit `b2b212b`).
 - [ ] Smoke test واقعی Windows و Android/Termux اجرا و ثبت شود.
 - [ ] دریافت یک آگهی عمومی واقعی و صحت Parser تأیید شود.
 

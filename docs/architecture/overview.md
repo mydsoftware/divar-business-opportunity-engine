@@ -69,13 +69,14 @@ Windows Host                         Android / Termux Host
 
 ## پشته فنی
 - Local Server/API: Python + FastAPI + Uvicorn
-- Web UI: Next.js + React + TypeScript، با `output: "export"`
+- Web UI اجرایی فاز یک: فایل Static فارسی (HTML/CSS/JS) که FastAPI مستقیماً سرو می‌کند.
+- Next.js + React + TypeScript در پوشه `frontend` برای توسعه رابط پیشرفته‌تر حفظ شده و در CI با Static Export بررسی می‌شود؛ در runtime فعلی لازم نیست.
 - Runtime Database: SQLite
 - Job Queue: جدول پایدار SQLite و Worker محلی
 - Local Storage: فایل‌سیستم دستگاه
 - Tests: pytest، تست API و تست E2E مرورگر در فازهای مربوطه
 
-Node.js فقط برای توسعه و build رابط وب استفاده می‌شود. در دستگاه مقصد، اجرای سرور به Python نیاز دارد و داشبورد با مرورگر باز می‌شود.
+Node.js فقط برای توسعه و build رابط Next.js استفاده می‌شود. داشبورد عملیاتی فعلی به Node.js وابسته نیست؛ در دستگاه مقصد فقط Python Local Server و مرورگر لازم است.
 
 ## خارج از دامنه نسخه مستقل
 - الزام به سرور آنلاین، PostgreSQL، Redis یا Object Storage

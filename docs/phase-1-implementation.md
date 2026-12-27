@@ -14,8 +14,13 @@
 - اسکریپت راه‌اندازی Windows و Termux
 - تست‌های migration، queue، recovery، deduplication، parser و API
 
+## اعتبارسنجی CI
+- [x] Python 3.12.16: نصب وابستگی‌های قفل‌شده، Ruff و Pytest موفق.
+- [x] Python 3.14: نصب وابستگی‌های قفل‌شده، Ruff و Pytest موفق.
+- [x] Frontend: npm audit، TypeScript check و Static Export موفق.
+- [x] Push و Pull Request CI برای Commit `b2b212b` موفق.
+
 ## موارد نیازمند تأیید عملی
-- CI پس از Commit شاخه باید اجرا و سبز شود.
 - تست واقعی دریافت آگهی از Divar در محیط کاربر انجام نشده است.
 - نصب و اجرای واقعی روی Windows و Samsung/Termux کاربر هنوز smoke test نشده است.
 - صحت Parser روی HTML جاری Divar نیازمند fixture واقعی و بازبینی است.
