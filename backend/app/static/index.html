@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><title>MYD | موتور فرصت‌یابی تجاری</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364d;--muted:#9aabc2;--text:#edf3fb;--accent:#60a5fa;--ok:#34d399;--bad:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Tahoma,Arial,sans-serif}
+header{padding:22px max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:20px;margin:0 0 7px}.sub{color:var(--muted);font-size:12px}.wrap{max-width:1180px;margin:24px auto;padding:0 18px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}
+.metric{font-size:28px;font-weight:bold;margin-top:12px}.label{color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns: minmax(0,1.3fr) minmax(280px,.7fr);gap:14px;margin-top:16px}
+h2{font-size:16px;margin:0 0 16px}.field{display:flex;gap:8px;margin:12px 0}
+input{width:100%;min-width:0;background:#0b1525;border:1px solid var(--line);color:var(--text);padding:12px;border-radius:9px}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--accent);color:#071426;font-weight:bold;cursor:pointer;white-space:nowrap}
+button:disabled{opacity:.5;cursor:wait}.muted{color:var(--muted)}.list{display:grid;gap:9px}
+.item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0}
+.title{font-weight:bold;line-height:1.8}.meta{color:var(--muted);font-size:12px;line-height:2;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#1e3552;color:#bfdbfe;font-size:11px}
+.error{color:var(--bad);margin-top:8px;font-size:12px}.success{color:var(--ok);font-size:12px}
+a{color:#93c5fd}.empty{color:var(--muted);padding:18px 0;text-align:center}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.field{flex-direction:column}button{width:100%}}
+</style></head>
+<body>
+<header><div><h1>موتور فرصت‌یابی تجاری MYD</h1><div class="sub">اجرای مستقل محلی · داشبورد وب</div></div><div class="pill" id="health">در حال بررسی سرور...</div></header>
+<main class="wrap">
+<section class="grid">
+<div class="card"><div class="label">آگهی‌های ذخیره‌شده</div><div class="metric" id="adsCount">—</div></div>
+<div class="card"><div class="label">عملیات در صف</div><div class="metric" id="queuedCount">—</div></div>
+<div class="card"><div class="label">عملیات فعال</div><div class="metric" id="runningCount">—</div></div>
+<div class="card"><div class="label">عملیات ناموفق</div><div class="metric" id="failedCount">—</div></div>
+</section>
+<section class="layout">
+<div class="card"><h2>آگهی‌های دریافت‌شده</h2><div class="list" id="ads"><div class="empty">هنوز آگهی‌ای ثبت نشده است.</div></div></div>
+<div>
+<div class="card"><h2>دریافت آگهی دیوار</h2><div class="label">نشانی صفحه جزئیات آگهی (HTTPS)</div>
+<form id="fetchForm"><div class="field"><input id="adUrl" type="url" required maxlength="2048" placeholder="https://divar.ir/v/..."><button id="submitBtn">افزودن به صف</button></div></form>
+<div id="message" class="muted" aria-live="polite"></div>
+<p class="meta">فقط صفحه عمومی جزئیات آگهی پذیرفته می‌شود. در صورت پاسخ 401، 403، 429 یا 451 عملیات متوقف خواهد شد. هیچ اطلاعات تماس خصوصی جمع‌آوری نمی‌شود.</p>
+</div>
+<div class="card" style="margin-top:14px"><h2>آخرین عملیات</h2><div class="list" id="jobs"><div class="empty">عملیاتی ثبت نشده است.</div></div></div>
+</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=v=>new Date(v).toLocaleString('fa-IR');
+async function api(path,options){const r=await fetch(path,{...options,headers:{'Content-Type':'application/json',...(options?.headers||{})}});const data=r.status===204?null:await r.json().catch(()=>({}));if(!r.ok)throw new Error(data?.detail?.message||data?.detail||'خطای ارتباط با سرور');return data}
+async function refresh(){
+ try{
+  const [health,dash,ads,jobs]=await Promise.all([api('/readyz'),api('/api/v1/dashboard'),api('/api/v1/ads?limit=30'),api('/api/v1/jobs?limit=12')]);
+  $('health').textContent=health.status==='ready'?'سرور محلی آماده است':'نیازمند بررسی';
+  $('adsCount').textContent=dash.ads;$('queuedCount').textContent=dash.queued_jobs;$('runningCount').textContent=dash.running_jobs;$('failedCount').textContent=dash.failed_jobs;
+  $('ads').innerHTML=ads.items.length?ads.items.map(a=>'<div class="item"><div class="title">'+esc(a.title)+'</div><div class="meta">'+esc(a.category_path.join(' / '))+' · '+fmt(a.observed_at)+'<br><a href="'+esc(a.source_url)+'" target="_blank" rel="noopener">مشاهده آگهی در دیوار</a></div></div>').join(''):'<div class="empty">هنوز آگهی‌ای ثبت نشده است.</div>';
+  $('jobs').innerHTML=jobs.items.length?jobs.items.map(j=>'<div class="item"><div class="title">'+esc(j.job_type)+' <span class="pill">'+esc(j.status)+'</span></div><div class="meta">'+fmt(j.created_at)+(j.last_error_code?' · '+esc(j.last_error_code):'')+'</div></div>').join(''):'<div class="empty">عملیاتی ثبت نشده است.</div>';
+ }catch(e){$('health').textContent='سرور در دسترس نیست';$('message').textContent=e.message}
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('fetchForm').addEventListener('submit',async e=>{e.preventDefault();$('submitBtn').disabled=true;$('message').textContent='در حال ثبت عملیات...';try{const r=await api('/api/v1/jobs/divar-fetch',{method:'POST',body:JSON.stringify({url:$('adUrl').value.trim()})});$('message').innerHTML='<span class="success">عملیات در صف ثبت شد: '+esc(r.job.id)+'</span>';$('adUrl').value='';await refresh()}catch(err){$('message').innerHTML='<span class="error">'+esc(err.message)+'</span>'}finally{$('submitBtn').disabled=false}});
+refresh();setInterval(refresh,4000);
+</script></body></html>
