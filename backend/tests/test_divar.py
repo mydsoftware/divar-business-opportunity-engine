@@ -1,4 +1,5 @@
 import socket
+
 import pytest
 from app.divar import AdapterError, _resolve_public_ip, parse_divar_html, validate_divar_url
 
