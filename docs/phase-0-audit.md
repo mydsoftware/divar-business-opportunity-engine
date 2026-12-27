@@ -53,7 +53,10 @@ Commit مبنا: `c3a71f2db7585b7bd4dbd156fbd78099e2bfc601`
 - Windows/Android runtime هنوز روی دستگاه واقعی این فاز نصب و اجرا نشده است.
 - هیچ ادعایی درباره اجرای واقعی سرور روی Android یا Windows در این گزارش وجود ندارد.
 
-## ۶. موارد باقی‌مانده برای بستن فاز صفر
+## ۶. وضعیت lockfile
+- محدوده Python در metadata فایل uv.lock با pyproject.toml هم‌راستا شده است؛ اعتبار نهایی آن منوط به اجرای دوباره CI روی head فعلی PR است.
+
+## ۷. موارد باقی‌مانده برای بستن فاز صفر
 - پشتیبانی Python 3.12 و 3.14 در manifest، lockfile و CI.
 - اطمینان از Static Export و build وب.
 - موفقیت همه jobهای CI پس از تغییرات.
