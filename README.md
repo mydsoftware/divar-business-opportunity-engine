@@ -2,7 +2,7 @@
 
 > نام محصول و برند فعلاً موقت است. نام فنی مخزن: `divar-business-opportunity-engine`.
 
-سامانه‌ای تک‌نفره و مبتنی بر اتوماسیون برای شناسایی کسب‌وکارهای حرفه‌ای از داده‌های عمومی آگهی، تحلیل فرصت‌های احتمالی و فروش خدمات دیجیتال استاندارد در سطح ایران.
+سامانه‌ای Local-First برای شناسایی کسب‌وکارهای حرفه‌ای از داده‌های عمومی آگهی، تحلیل فرصت‌های احتمالی و فروش خدمات دیجیتال استاندارد در سطح ایران.
 
 ## محصولات MVP
 1. **بهینه‌سازی آگهی** — بازنویسی عنوان و متن آگهی و تحویل خروجی قابل استفاده.
@@ -17,41 +17,63 @@
 - بازار هدف: سراسر ایران.
 - پرداخت: پیش‌پرداخت و تسویه پس از تأیید خروجی؛ درصد پیش‌پرداخت قابل تنظیم.
 - برند: موقت تا اعتبارسنجی بازار.
-- توسعه و تست محلی؛ بهره‌برداری نهایی روی سرور آنلاین.
 
-## معماری
-Modular Monolith با Python/FastAPI، Next.js، PostgreSQL، Redis/RQ و Object Storage. جزئیات در [معماری](docs/architecture/overview.md)، [قراردادهای داده](docs/architecture/data-contracts.md) و [قرارداد API](docs/architecture/api-contracts.md) آمده است.
+## مدل اجرا و معماری مصوب
+**یک Web Application محلی + یک سرور محلی روی هر دستگاه میزبان.**
 
-## استفاده مجدد از divar-browser
-این مخزن Fork پروژه `mydsoftware/divar-browser` نیست. مخزن مبدأ مستقل باقی می‌ماند. قابلیت‌های عمومی و قابل اقتباس پس از ممیزی، در یک Adapter مستقل در این پروژه پیاده‌سازی می‌شوند. رابط Tkinter، منطق پیام‌رسانی و مدیریت پروفایل‌های ارسال منتقل نمی‌شوند. جزئیات در [سیاست اقتباس](docs/architecture/divar-adapter.md).
+- روی Windows، سرور محلی اجرا می‌شود و داشبورد در مرورگر با نشانی `http://127.0.0.1:8000` باز می‌شود.
+- روی Android/Termux نیز همان سرور محلی اجرا می‌شود و همان داشبورد در Chrome با نشانی `http://127.0.0.1:8000` باز می‌شود.
+- هر دستگاه دیتابیس SQLite، فایل‌ها، تنظیمات و صف کارهای مستقل خودش را دارد.
+- سرور مرکزی، حساب ابری، Docker، PostgreSQL و Redis برای اجرای عادی لازم نیستند.
+- بستن تب مرورگر عملیات در حال اجرا را متوقف نمی‌کند؛ Worker در فرایند سرور محلی کار می‌کند.
+- داده‌ها بین Windows و Android خودکار مشترک نیستند؛ همگام‌سازی در آینده فقط به‌صورت قابلیت اختیاری و صریح طراحی می‌شود.
+- رابط وب به‌صورت فایل‌های Static ساخته می‌شود و FastAPI همان فایل‌ها و API را از یک Origin ارائه می‌کند؛ Node.js فقط برای توسعه و ساخت رابط لازم است، نه اجرای محصول.
 
-## اصول داده و ارتباط
-- دریافت داده فقط از مسیر عمومی و مجاز و با رعایت شرایط منبع انجام می‌شود.
-- منشأ و زمان مشاهده داده ثبت می‌شود.
+جزئیات در [معماری](docs/architecture/overview.md) و [اجرای محلی](docs/architecture/local-runtime.md) آمده است.
+
+## پشته فنی
+- Backend و Local Server: Python 3.12 تا 3.14 + FastAPI/Uvicorn
+- Web UI: Next.js + React + TypeScript با Static Export
+- Local Database: SQLite با WAL و Foreign Keys
+- Background Jobs: صف پایدار مبتنی بر SQLite و Worker محلی
+- File Storage: فایل‌سیستم محلی با مسیرهای کنترل‌شده
+- Tests: pytest، تست API و تست‌های یکپارچه با داده ساختگی
+
+PostgreSQL، Redis و Object Storage در مسیر اجرای مستقل هر دستگاه وابستگی نیستند.
+
+## امنیت و حریم داده
+- سرور به‌صورت پیش‌فرض فقط روی `127.0.0.1` گوش می‌دهد؛ دسترسی LAN فعال نیست.
+- هیچ Secret واقعی در Git، log یا خروجی تست قرار نمی‌گیرد.
+- داده‌های آگهی باید منشأ و زمان مشاهده داشته باشند.
 - امتیاز فرصت، نیاز قطعی یا قصد خرید محسوب نمی‌شود.
 - داده تماس خصوصی یا بانک شماره خام محصول قابل فروش نیست.
 - ارتباط بازاریابی فقط از مسیر مجاز و با رضایت مخاطب انجام می‌شود.
 - CAPTCHA، کنترل دسترسی یا محدودیت حفاظتی منبع دور زده نمی‌شود؛ در پاسخ 429 جمع‌آوری متوقف می‌شود.
 
-## امنیت پرداخت و فایل
-طراحی پرداخت، callback، مجوز دانلود، ذخیره‌سازی خصوصی و تهدیدهای اصلی در [بازبینی امنیتی](docs/security/payment-and-files.md) ثبت شده است. این کنترل‌ها تا زمان پیاده‌سازی و اجرای تست‌های منفی، کنترل عملیاتی محسوب نمی‌شوند.
+## توسعه
+- Python: بازه پشتیبانی `>=3.12,<3.15`؛ CI نسخه‌های 3.12 و 3.14 را بررسی می‌کند.
+- Node.js 22 برای ساخت و بررسی Web UI.
+- نصب Backend: `uv sync --locked --extra dev`
+- تست Backend: `uv run --locked ruff check backend && uv run --locked pytest`
+- نصب Frontend: `cd frontend && npm ci`
+- بررسی و ساخت Frontend: `npm run lint && npm run build`
 
-## نسخه‌ها و تست
-- Python 3.12.16، Node.js 22.24.0/npm 10.9.9، uv 0.14.0، PostgreSQL 16 و Redis 7.
-- قراردادهای API نسخه v1 و DTOهای Pydantic در `backend/app/schemas.py`.
-- راهنمای وابستگی‌ها در [dependency policy](docs/architecture/dependency-policy.md)؛ lockfileهای Python و npm در مخزن ثبت شده‌اند.
-- اجرای Backend: `uv sync --locked --extra dev && uv run --locked ruff check backend && uv run --locked pytest`.
-- اجرای Frontend: `cd frontend && npm ci && npm run lint && npm run build`.
+راهنمای اجرای محلی Windows و Android/Termux در فازهای اجرایی بعدی تکمیل می‌شود.
+
+## استفاده مجدد از divar-browser
+این مخزن Fork پروژه `mydsoftware/divar-browser` نیست. مخزن مبدأ مستقل باقی می‌ماند. قابلیت‌های عمومی و قابل اقتباس پس از ممیزی، در یک Adapter مستقل پیاده‌سازی می‌شوند. رابط Tkinter، منطق پیام‌رسانی و مدیریت پروفایل‌های ارسال منتقل نمی‌شوند. جزئیات در [سیاست اقتباس](docs/architecture/divar-adapter.md).
 
 ## وضعیت توسعه
-فاز صفر تکمیل شده است: قراردادهای API و Pydantic، lockfileها، CI قفل‌شده و بازبینی امنیتی طراحی ثبت شده‌اند. `npm audit` روی lockfile نهایی ۰ آسیب‌پذیری گزارش کرده است. Collector، دیتابیس دامنه، سفارش، پرداخت و تولید محصول هنوز پیاده‌سازی نشده‌اند و در فازهای بعد قرار دارند.
+فاز صفر پایه‌گذاری و ممیزی اولیه انجام شده بود. با تصمیم Local-First، بخش معماری و معیارهای پذیرش فاز صفر بازنگری شده است. پیاده‌سازی SQLite، صف کار، Local Server، داشبورد عملیاتی و Adapter دیوار هنوز در فازهای بعدی انجام می‌شود؛ وجود مستند معماری به معنی وجود قابلیت اجرایی نیست.
 
 ## اسناد
 - [نمای کلی معماری](docs/architecture/overview.md)
+- [اجرای محلی و معماری Local-First](docs/architecture/local-runtime.md)
 - [قراردادهای داده](docs/architecture/data-contracts.md)
 - [قرارداد API v1](docs/architecture/api-contracts.md)
 - [سیاست نسخه و وابستگی‌ها](docs/architecture/dependency-policy.md)
 - [بازبینی امنیتی پرداخت و فایل](docs/security/payment-and-files.md)
 - [Adapter دیوار و سیاست استفاده مجدد](docs/architecture/divar-adapter.md)
 - [نقشه راه و معیارهای پذیرش](docs/roadmap.md)
+- [ممیزی فاز صفر](docs/phase-0-audit.md)
 - [Idea Hub — IDEA-0049](https://github.com/mydsoftware/idea-hub/blob/main/ideas/business/IDEA-0049-divar-business-opportunity-engine.md)
