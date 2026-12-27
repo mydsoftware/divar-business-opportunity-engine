@@ -1,11 +1,13 @@
 from __future__ import annotations
+
 import sqlite3
+from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC,datetime
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Iterator
-SCHEMA_VERSION=1
-MIGRATIONS={1:"""
+
+SCHEMA_VERSION = 1
+MIGRATIONS = {1: """
 CREATE TABLE ads(id TEXT PRIMARY KEY,source TEXT NOT NULL CHECK(source='divar'),source_record_id TEXT NOT NULL,source_url TEXT NOT NULL,title TEXT NOT NULL,description TEXT,category_path_json TEXT NOT NULL,observed_at TEXT NOT NULL,content_fingerprint TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(source,source_record_id));
 CREATE INDEX idx_ads_observed_at ON ads(observed_at DESC);
 CREATE INDEX idx_ads_fingerprint ON ads(content_fingerprint);
@@ -15,31 +17,51 @@ CREATE TABLE jobs(id TEXT PRIMARY KEY,job_type TEXT NOT NULL,payload_json TEXT N
 CREATE INDEX idx_jobs_queue ON jobs(status,scheduled_at,created_at);
 CREATE INDEX idx_jobs_created ON jobs(created_at DESC);
 """}
+
+
 class Database:
- def __init__(self,path:Path): self.path=Path(path)
- def connect(self)->sqlite3.Connection:
-  self.path.parent.mkdir(parents=True,exist_ok=True)
-  c=sqlite3.connect(self.path,timeout=10,isolation_level=None); c.row_factory=sqlite3.Row
-  c.execute("PRAGMA foreign_keys=ON"); c.execute("PRAGMA busy_timeout=10000"); c.execute("PRAGMA journal_mode=WAL")
-  return c
- @contextmanager
- def transaction(self,*,immediate:bool=False)->Iterator[sqlite3.Connection]:
-  c=self.connect()
-  try:
-   c.execute("BEGIN IMMEDIATE" if immediate else "BEGIN"); yield c; c.commit()
-  except Exception: c.rollback(); raise
-  finally: c.close()
- def migrate(self)->None:
-  with self.transaction(immediate=True) as c:
-   c.execute("CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY,applied_at TEXT NOT NULL)")
-   current=c.execute("SELECT COALESCE(MAX(version),0) FROM schema_migrations").fetchone()[0]
-   for v in range(current+1,SCHEMA_VERSION+1):
-    script=MIGRATIONS.get(v)
-    if script is None: raise RuntimeError(f"Missing database migration: {v}")
-    for statement in script.split(";"):
-     if statement.strip(): c.execute(statement)
-    c.execute("INSERT INTO schema_migrations(version,applied_at) VALUES(?,?)",(v,datetime.now(UTC).isoformat()))
- def health(self)->bool:
-  c=self.connect()
-  try: return c.execute("PRAGMA quick_check").fetchone()[0]=="ok"
-  finally: c.close()
+    def __init__(self, path: Path):
+        self.path = Path(path)
+
+    def connect(self) -> sqlite3.Connection:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(self.path, timeout=10, isolation_level=None)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA busy_timeout=10000")
+        conn.execute("PRAGMA journal_mode=WAL")
+        return conn
+
+    @contextmanager
+    def transaction(self, *, immediate: bool = False) -> Iterator[sqlite3.Connection]:
+        conn = self.connect()
+        try:
+            conn.execute("BEGIN IMMEDIATE" if immediate else "BEGIN")
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def migrate(self) -> None:
+        with self.transaction(immediate=True) as conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY,applied_at TEXT NOT NULL)")
+            current = conn.execute("SELECT COALESCE(MAX(version),0) FROM schema_migrations").fetchone()[0]
+            for version in range(current + 1, SCHEMA_VERSION + 1):
+                script = MIGRATIONS.get(version)
+                if script is None:
+                    raise RuntimeError(f"Missing database migration: {version}")
+                for statement in script.split(";"):
+                    if statement.strip():
+                        conn.execute(statement)
+                conn.execute("INSERT INTO schema_migrations(version,applied_at) VALUES(?,?)",
+                             (version, datetime.now(UTC).isoformat()))
+
+    def health(self) -> bool:
+        conn = self.connect()
+        try:
+            return conn.execute("PRAGMA quick_check").fetchone()[0] == "ok"
+        finally:
+            conn.close()
