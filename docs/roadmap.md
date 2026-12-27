@@ -7,17 +7,25 @@
 - [x] ممیزی ساختار و فایل‌های کلیدی divar-browser؛ اجرای تست مبدأ انجام نشده و انتقال کد صورت نگرفته است.
 - [x] ثبت commit مبنا و ماتریس قابلیت‌های قابل اقتباس.
 - [x] قرارداد API نسخه v1 و DTOهای Pydantic با سیاست رد فیلدهای ناشناخته تعریف شد.
-- [x] تست‌های اعتبارسنجی DTO شامل زمان timezone-aware، امتیاز، پذیرش شرایط و جلوگیری از مبلغ کلاینت اضافه شد.
-- [x] نسخه‌های پشتیبانی‌شده Python 3.12، Node 22، PostgreSQL 16 و Redis 7 تعیین شد.
-- [x] lockfileهای `uv.lock` و `frontend/package-lock.json` تولید، اعتبارسنجی و در مخزن commit شدند.
+- [x] تست‌های اعتبارسنجی DTO شامل زمان timezone-aware، امتیاز، پذیرش شرایط و جلوگیری از مبلغ کلاینت اضافه اضافه شد.
+- [x] lockfileهای Python و npm ثبت شدند.
 - [x] بازبینی امنیتی طراحی پرداخت، callback، مجوز مالکیت سفارش و تحویل فایل مستند شد.
-- [x] ممیزی npm audit و رفع آسیب‌پذیری‌ها؛ نسخه‌های Next.js/PostCSS/Sharp اصلاح و خروجی نهایی ۰ آسیب‌پذیری شد.
-- [x] skeleton backend/frontend، Docker Compose و CI اولیه وجود دارد.
+- [x] CI اصلی روی commit مبنای فعلی موفق است.
+- [x] معماری Local-First و مدل «یک سرور محلی + یک داشبورد مرورگر روی هر دستگاه» تصویب و مستند شد.
+- [x] SQLite به‌عنوان دیتابیس محلی؛ صف پایدار SQLite؛ Worker محلی؛ Static Web UI و same-origin API انتخاب شدند.
+- [x] امنیت loopback، استقلال داده هر دستگاه، backup و محدودیت‌های Android/Termux مستند شدند.
+- [ ] CI نسخه‌های Python 3.12 و 3.14 و بازه جدید Python را با lockfile نهایی تأیید کند.
+- [ ] Next.js Static Export در CI build شود.
+- [ ] معیارهای نصب/اجرای محلی Windows و Android/Termux با smoke test در فازهای اجرایی بعدی تأیید شوند.
 
 ### معیار پایان فاز صفر
-مستندات و قراردادها بازبینی شده باشند؛ مخزن ساختار اجرایی، lint/test و CI داشته باشد؛ lockfileها در مخزن باشند، CI نصب lockfile-based را با موفقیت اجرا کند و هیچ آسیب‌پذیری High/Critical شناخته‌شده در وابستگی‌ها باقی نماند؛ هیچ کد مبدأ بدون ممیزی وارد نشده باشد.
+مستندات و قراردادهای Local-First بازبینی شده باشند؛ lockfileها با بازه Python سازگار باشند؛ CI روی Python 3.12 و 3.14، lint/test Backend، audit و build وب را با موفقیت اجرا کند؛ سرور پیش‌فرض فقط روی loopback تعریف شده باشد؛ هیچ کد مبدأ بدون ممیزی وارد نشده باشد. اجرای واقعی Windows و Android در فاز پیاده‌سازی و smoke test انجام می‌شود، نه اینکه صرفاً از روی مستندات موفق اعلام شود.
 
-## فاز یک — دریافت و استانداردسازی داده
+## فاز یک — هسته اجرای محلی و دریافت داده
+- [ ] SQLite database layer و migrationها
+- [ ] Local Server lifecycle و سرو فایل‌های Static
+- [ ] Job Queue پایدار و Worker محلی
+- [ ] Windows/Termux launcher و health/readiness
 - [ ] Divar Adapter با محدودیت نرخ و توقف امن
 - [ ] NormalizedAd و persistence
 - [ ] Deduplication و history
@@ -27,7 +35,7 @@
 - [ ] Business grouping با evidence
 - [ ] Scoring نسخه‌دار و توضیح‌پذیر
 - [ ] Service matching
-- [ ] Admin opportunity queue
+- [ ] داشبورد صف فرصت‌ها
 
 ## فاز سه — محصولات محتوایی
 - [ ] Ad Optimizer
@@ -42,7 +50,7 @@
 - [ ] export/deploy کنترل‌شده
 
 ## فاز پنج — سفارش و پرداخت
-- [ ] Customer portal
+- [ ] Customer portal محلی
 - [ ] Service catalog و snapshot قیمت
 - [ ] deposit/balance
 - [ ] verify سمت سرور و idempotency
@@ -71,3 +79,4 @@
 - فایل نهایی فقط با مجوز تحویل قابل دریافت باشد.
 - opt-out مشتری اجرای ارتباط/پیگیری بعدی را متوقف کند.
 - تست‌ها در CI اجرا شوند و نتایج واقعی گزارش شوند.
+- داشبورد روی localhost هر دستگاه اجرا شود و برای اجرای عادی به سرور مرکزی نیاز نداشته باشد.
