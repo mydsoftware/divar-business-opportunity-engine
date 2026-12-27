@@ -4,7 +4,7 @@
 - SQLite Database با WAL، Foreign Keys و migration نسخه‌دار
 - Repository برای آگهی‌ها، تاریخچه تغییرات و عملیات
 - صف Job پایدار با claim اتمیک و بازیابی leaseهای منقضی
-- Local Worker با چرخه start/stop و اجرای Job دریافت آگهی
+- Local Worker با چرخه start/stop، فاصله حداقل ۵ ثانیه بین درخواست‌های دیوار و اجرای Job دریافت آگهی
 - FastAPI Local Server با health/readiness و API داشبورد
 - داشبورد فارسی واکنش‌گرا با شمارنده‌ها، لیست آگهی‌ها و ثبت URL
 - Divar Adapter محدود به HTTPS، host مجاز، DNS/IP public validation و اتصال pin شده TLS
@@ -12,7 +12,7 @@
 - توقف عملیات در 401/403/429/451
 - ذخیره metadata عمومی آگهی؛ بدون جمع‌آوری داده تماس خصوصی
 - اسکریپت راه‌اندازی Windows و Termux
-- تست‌های migration، queue، deduplication، parser و API
+- تست‌های migration، queue، recovery، deduplication، parser و API
 
 ## موارد نیازمند تأیید عملی
 - CI پس از Commit شاخه باید اجرا و سبز شود.
