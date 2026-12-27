@@ -102,8 +102,8 @@ class Repository:
     def _job_dict(row: sqlite3.Row) -> dict:
         item = dict(row)
         item["payload"] = json.loads(item.pop("payload_json"))
-        item["result"] = json.loads(item.pop("result_json")) if item["result_json"] else None
-        item.pop("result_json")
+        result_json = item.pop("result_json")
+        item["result"] = json.loads(result_json) if result_json else None
         return item
 
     def upsert_ad(self, ad: dict[str, Any]) -> tuple[dict, bool]:
