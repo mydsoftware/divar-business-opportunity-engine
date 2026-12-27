@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-python -m pip install --upgrade pip
+pkg install -y python rust
 python -m pip install -e .
 export APP_HOST=127.0.0.1
 export APP_PORT=8000
