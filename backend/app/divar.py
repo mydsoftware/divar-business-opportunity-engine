@@ -68,6 +68,7 @@ class _MetadataParser(HTMLParser):
         self.title_parts = []
         self.in_title = False
         self.json_ld = []
+        self.preloaded_state = None
         self._capture_json = False
         self._json_parts = []
 
@@ -87,14 +88,30 @@ class _MetadataParser(HTMLParser):
         if tag.lower() == "title":
             self.in_title = False
         if tag.lower() == "script" and self._capture_json:
-            self.json_ld.append("".join(self._json_parts))
+            raw = "".join(self._json_parts)
+            self.json_ld.append(raw)
             self._capture_json = False
+            if self.preloaded_state is None and "__PRELOADED_STATE__" in raw:
+                self.preloaded_state = _extract_preloaded_state(raw)
 
     def handle_data(self, data):
         if self.in_title:
             self.title_parts.append(data)
         if self._capture_json:
             self._json_parts.append(data)
+        elif self.preloaded_state is None and "__PRELOADED_STATE__" in data:
+            self.preloaded_state = _extract_preloaded_state(data)
+
+
+def _extract_preloaded_state(raw: str) -> dict | None:
+    marker = re.search(r"window\.__PRELOADED_STATE__\s*=\s*", raw)
+    if not marker:
+        return None
+    try:
+        value, _ = json.JSONDecoder().raw_decode(raw[marker.end():])
+    except (json.JSONDecodeError, TypeError):
+        return None
+    return value if isinstance(value, dict) else None
 
 
 def _jsonld_values(parser: _MetadataParser) -> dict:
@@ -103,11 +120,109 @@ def _jsonld_values(parser: _MetadataParser) -> dict:
             value = json.loads(raw)
         except (json.JSONDecodeError, TypeError):
             continue
-        candidates = value if isinstance(value, list) else [value]
-        for candidate in candidates:
+        for candidate in (value if isinstance(value, list) else [value]):
             if isinstance(candidate, dict) and candidate.get("@type") in {"Product", "Offer", "Service", "Thing"}:
                 return candidate
     return {}
+
+
+def _digits(value: str) -> str:
+    return value.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
+
+
+def _number(value: object) -> int | None:
+    if value is None:
+        return None
+    cleaned = re.sub(r"[^0-9]", "", _digits(str(value)))
+    return int(cleaned) if cleaned else None
+
+
+def _property_data(state: dict) -> tuple[dict, str | None, list[str], str | None]:
+    post = state.get("currentPost", {}).get("post", {})
+    sections = post.get("sections", {})
+    seo = post.get("seo", {})
+    categories = [str(x["name"]) for x in seo.get("breadcrumbs", [])
+                  if x.get("name") and x["name"] not in {"دیوار", "0"}]
+    if not categories:
+        categories = [str(x.get("title")) for item in sections.get("BREADCRUMB", [])
+                      for x in item.get("dto", {}).get("data", {}).get("parent_items", []) if x.get("title")]
+
+    title = None
+    for item in sections.get("TITLE", []):
+        data = item.get("dto", {}).get("data", {})
+        if data.get("title") and not title:
+            title = str(data["title"])
+
+    description = None
+    for item in sections.get("DESCRIPTION", []):
+        data = item.get("dto", {}).get("data", {})
+        if data.get("@type", "").endswith("DescriptionRowData") and data.get("text"):
+            description = str(data["text"])
+            break
+
+    result = {
+        "transaction_type": categories[0] if categories else None,
+        "property_type": categories[-1] if categories else None,
+        "city": (post.get("city") or {}).get("name"),
+        "location_label": None,
+        "area_sqm": None, "rooms": None, "build_year": None,
+        "total_price_toman": None, "price_per_sqm_toman": None,
+        "floor_number": None, "building_floors": None, "units_per_floor": None,
+        "features": [], "published_at_text": None, "updated_at_text": None,
+    }
+    info_keys = {"متراژ": "area_sqm", "اتاق": "rooms", "ساخت": "build_year"}
+    price_keys = {"قیمت کل": "total_price_toman", "قیمت هر متر": "price_per_sqm_toman"}
+    feature_names, floor_value = [], None
+    for item in sections.get("LIST_DATA", []):
+        dto = item.get("dto", {})
+        data = dto.get("data", {})
+        kind = dto.get("widget_type", "")
+        if kind == "GROUP_INFO_ROW":
+            for entry in data.get("items", []):
+                key = info_keys.get(entry.get("title"))
+                if key:
+                    result[key] = _number(entry.get("value"))
+        elif kind == "UNEXPANDABLE_ROW":
+            label, value = data.get("title"), data.get("value")
+            if label in price_keys:
+                result[price_keys[label]] = _number(value)
+            elif label == "طبقه":
+                floor_value = str(value)
+        elif kind == "GROUP_FEATURE_ROW":
+            feature_names.extend(str(x["title"]) for x in data.get("items", [])
+                                 if x.get("title") and x.get("available") is True)
+        elif kind == "SELECTOR_ROW":
+            widgets = data.get("action", {}).get("payload", {}).get("modal_page", {}).get("widget_list", [])
+            for widget in widgets:
+                wd = widget.get("data", {})
+                label, value = wd.get("title"), wd.get("value")
+                if label == "تعداد واحد در طبقه":
+                    result["units_per_floor"] = _number(value)
+                elif label == "تعداد کل طبقات ساختمان":
+                    result["building_floors"] = _number(value)
+                elif widget.get("widget_type") == "FEATURE_ROW" and label and wd.get("available") is True:
+                    feature_names.append(str(label))
+        elif kind == "TITLE_ROW" and data.get("title", "").startswith("ماه "):
+            result["location_label"] = str(data["title"])
+
+    if floor_value:
+        match = re.search(r"(\d+)\s*از\s*(\d+)", _digits(floor_value))
+        if match:
+            result["floor_number"] = int(match.group(1))
+            result["building_floors"] = result["building_floors"] or int(match.group(2))
+    result["features"] = sorted(set(feature_names))
+
+    for item in sections.get("TITLE", []):
+        for widget in item.get("dto", {}).get("data", {}).get("widget_list", []):
+            text = widget.get("data", {}).get("text", "")
+            if text:
+                for line in text.splitlines():
+                    line = line.strip()
+                    if line.startswith("انتشار آگهی:"):
+                        result["published_at_text"] = line.split(":", 1)[1].strip()
+                    elif line.startswith("آخرین به‌روز‌رسانی:"):
+                        result["updated_at_text"] = line.split(":", 1)[1].strip()
+    return result, description, categories, title
 
 
 def parse_divar_html(url: str, html: str) -> dict:
@@ -115,18 +230,16 @@ def parse_divar_html(url: str, html: str) -> dict:
     parser = _MetadataParser()
     parser.feed(html[:MAX_AD_RESPONSE_BYTES])
     structured = _jsonld_values(parser)
-    title = (
-        parser.meta.get("og:title")
-        or parser.meta.get("twitter:title")
-        or str(structured.get("name") or "")
-        or " ".join(parser.title_parts)
-    ).strip()
-    description = (
-        parser.meta.get("og:description")
-        or parser.meta.get("description")
-        or parser.meta.get("twitter:description")
-        or str(structured.get("description") or "")
-    ).strip() or None
+    state = parser.preloaded_state
+    property_data, state_description, state_categories, state_title = (
+        _property_data(state) if isinstance(state, dict) else ({}, None, [], None)
+    )
+    title = (parser.meta.get("og:title") or parser.meta.get("twitter:title")
+             or str(structured.get("name") or "") or state_title or " ".join(parser.title_parts)).strip()
+    description = (state_description or parser.meta.get("og:description")
+                   or parser.meta.get("description") or parser.meta.get("twitter:description")
+                   or str(structured.get("description") or ""))
+    description = re.sub(r"\s+", " ", description).strip()[:20_000] or None
     title = re.sub(r"\s+", " ", title)[:300]
     if not title:
         raise AdapterError("AD_PARSE_EMPTY", "عنوان آگهی در محتوای دریافتی پیدا نشد.")
@@ -135,15 +248,14 @@ def parse_divar_html(url: str, html: str) -> dict:
     if not record_id:
         raise AdapterError("AD_PARSE_ID_MISSING", "شناسه آگهی از نشانی قابل استخراج نیست.")
     category = parser.meta.get("article:section") or parser.meta.get("product:category")
-    categories = [category[:80]] if category else ["نامشخص"]
+    categories = state_categories or ([category[:80]] if category else ["نامشخص"])
     observed = datetime.now(UTC).isoformat()
-    raw = json.dumps({"title": title, "description": description, "category_path": categories},
-                     ensure_ascii=False, sort_keys=True)
-    return {
-        "source": "divar", "source_record_id": record_id, "source_url": safe_url,
-        "title": title, "description": description, "category_path": categories,
-        "observed_at": observed, "content_fingerprint": hashlib.sha256(raw.encode("utf-8")).hexdigest(),
-    }
+    raw = json.dumps({"title": title, "description": description, "category_path": categories,
+                      "property_data": property_data}, ensure_ascii=False, sort_keys=True)
+    return {"source": "divar", "source_record_id": record_id, "source_url": safe_url,
+            "title": title, "description": description, "category_path": categories,
+            "property_data": property_data, "observed_at": observed,
+            "content_fingerprint": hashlib.sha256(raw.encode("utf-8")).hexdigest()}
 
 
 def fetch_divar_ad(url: str) -> dict:
@@ -154,12 +266,9 @@ def fetch_divar_ad(url: str) -> dict:
     path = parsed.path + (f"?{parsed.query}" if parsed.query else "")
     connection = _PinnedHTTPSConnection(host, address, timeout=12)
     try:
-        connection.request("GET", path, headers={
-            "Host": host,
+        connection.request("GET", path, headers={"Host": host,
             "User-Agent": "MYD-BusinessOpportunityEngine/0.1 (+local-user-request)",
-            "Accept": "text/html,application/xhtml+xml",
-            "Connection": "close",
-        })
+            "Accept": "text/html,application/xhtml+xml", "Connection": "close"})
         response = connection.getresponse()
         if response.status in {301, 302, 303, 307, 308}:
             raise AdapterError("REDIRECT_BLOCKED", "تغییرمسیر منبع پذیرفته نشد.")
