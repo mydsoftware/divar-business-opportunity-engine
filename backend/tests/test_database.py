@@ -10,7 +10,7 @@ def test_migration_is_idempotent(tmp_path):
     db.migrate()
     conn = db.connect()
     try:
-        assert conn.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0] == 1
+        assert conn.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0] == 2
         assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
         assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
     finally:
@@ -55,18 +55,22 @@ def test_ad_upsert_is_idempotent_and_records_changes(tmp_path):
         "title": "عنوان اول", "description": "متن",
         "category_path": ["کالا"], "observed_at": "2026-12-27T10:00:00+00:00",
         "content_fingerprint": "a" * 64,
+        "property_data": {"area_sqm": 100, "rooms": 2},
     }
     first, created = repo.upsert_ad(base)
     assert created is True
     second, created = repo.upsert_ad(base)
     assert created is False
     assert second["id"] == first["id"]
+    assert second["property_data"] == {"area_sqm": 100, "rooms": 2}
     third, created = repo.upsert_ad({**base, "title": "عنوان دوم", "content_fingerprint": "b" * 64})
     assert created is False
     assert third["title"] == "عنوان دوم"
     conn = repo.db.connect()
     try:
         assert conn.execute("SELECT COUNT(*) FROM ad_history").fetchone()[0] == 2
+        history = conn.execute("SELECT property_data_json FROM ad_history ORDER BY id DESC LIMIT 1").fetchone()[0]
+        assert '"area_sqm": 100' in history
     finally:
         conn.close()
 
