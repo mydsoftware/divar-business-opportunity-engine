@@ -137,6 +137,12 @@ def _number(value: object) -> int | None:
     return int(cleaned) if cleaned else None
 
 
+def _redact_phone_numbers(value: str) -> str:
+    normalized = _digits(value)
+    pattern = r"(?<!\d)(?:\+?98|0)?9\d{9}(?!\d)|(?<!\d)0\d{10}(?!\d)"
+    return re.sub(pattern, "[شماره تماس حذف شد]", normalized)
+
+
 def _property_data(state: dict) -> tuple[dict, str | None, list[str], str | None]:
     post = state.get("currentPost", {}).get("post", {})
     sections = post.get("sections", {})
@@ -242,7 +248,7 @@ def parse_divar_html(url: str, html: str) -> dict:
     description = (state_description or parser.meta.get("og:description")
                    or parser.meta.get("description") or parser.meta.get("twitter:description")
                    or str(structured.get("description") or ""))
-    description = re.sub(r"[ \t]+", " ", description).strip()[:20_000] or None
+    description = _redact_phone_numbers(re.sub(r"[ \t]+", " ", description).strip())[:20_000] or None
     title = re.sub(r"\s+", " ", title)[:300]
     if not title:
         raise AdapterError("AD_PARSE_EMPTY", "عنوان آگهی در محتوای دریافتی پیدا نشد.")
