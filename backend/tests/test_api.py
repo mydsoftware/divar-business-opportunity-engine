@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 def test_local_dashboard_and_job_validation(tmp_path):
     app = create_app(data_dir=tmp_path, start_worker=False)
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1:8000") as client:
         assert client.get("/").status_code == 200
         assert client.get("/readyz").json()["status"] == "ready"
         assert client.get("/api/v1/dashboard").json()["ads"] == 0
@@ -25,3 +25,13 @@ def test_rejects_foreign_host_and_origin(tmp_path):
             headers={"origin": "https://attacker.example"},
             json={"url": "https://divar.ir/v/123"},
         ).status_code == 403
+        assert client.post(
+            "/api/v1/jobs/divar-fetch",
+            headers={"origin": "http://localhost:9999"},
+            json={"url": "https://divar.ir/v/123"},
+        ).status_code == 403
+        assert client.post(
+            "/api/v1/jobs/divar-fetch",
+            headers={"origin": "http://127.0.0.1:8000"},
+            json={"url": "https://divar.ir/v/123"},
+        ).status_code == 202
