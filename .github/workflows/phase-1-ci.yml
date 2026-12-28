@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "phase-1/**"
+      - "feature/**"
   pull_request:
     branches:
       - "phase-0/local-first-runtime"
