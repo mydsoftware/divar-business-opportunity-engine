@@ -53,14 +53,22 @@ def create_app(data_dir: Path | None = None, web_dir: Path | None = None, *, sta
 
     @application.middleware("http")
     async def local_host_guard(request: Request, call_next):
-        host = request.headers.get("host", "").split(":")[0].strip("[]").lower()
-        if host not in {"127.0.0.1", "localhost", "testserver"}:
+        host_header = request.headers.get("host", "").lower()
+        host = request.url.hostname
+        if host not in {"127.0.0.1", "localhost"}:
             return HTMLResponse("Invalid Host header", status_code=400)
         if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
             origin = request.headers.get("origin")
             if origin:
                 parsed = urlparse(origin)
-                if parsed.scheme not in {"http", "https"} or parsed.hostname not in {"127.0.0.1", "localhost"}:
+                if (
+                    parsed.scheme != "http"
+                    or parsed.hostname not in {"127.0.0.1", "localhost"}
+                    or parsed.netloc.lower() != host_header
+                    or parsed.path
+                    or parsed.query
+                    or parsed.fragment
+                ):
                     return HTMLResponse("Cross-origin request rejected", status_code=403)
         return await call_next(request)
 
