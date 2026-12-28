@@ -108,6 +108,7 @@ class Repository:
 
     def upsert_ad(self, ad: dict[str, Any]) -> tuple[dict, bool]:
         now = now_iso()
+        property_json = json.dumps(ad.get("property_data") or {}, ensure_ascii=False, sort_keys=True)
         with self.db.transaction(immediate=True) as conn:
             existing = conn.execute(
                 "SELECT * FROM ads WHERE source=? AND source_record_id=?",
@@ -117,30 +118,32 @@ class Repository:
                 ad_id, created = str(uuid4()), True
                 conn.execute(
                     """INSERT INTO ads(id,source,source_record_id,source_url,title,description,
-                    category_path_json,observed_at,content_fingerprint,created_at,updated_at)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                    category_path_json,property_data_json,observed_at,content_fingerprint,created_at,updated_at)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (ad_id, ad["source"], ad["source_record_id"], ad["source_url"], ad["title"],
                      ad.get("description"), json.dumps(ad["category_path"], ensure_ascii=False),
-                     ad["observed_at"], ad["content_fingerprint"], now, now),
+                     property_json, ad["observed_at"], ad["content_fingerprint"], now, now),
                 )
                 conn.execute(
-                    """INSERT INTO ad_history(ad_id,content_fingerprint,title,description,observed_at,recorded_at)
-                    VALUES(?,?,?,?,?,?)""",
-                    (ad_id, ad["content_fingerprint"], ad["title"], ad.get("description"), ad["observed_at"], now),
+                    """INSERT INTO ad_history(ad_id,content_fingerprint,title,description,property_data_json,
+                    observed_at,recorded_at) VALUES(?,?,?,?,?,?,?)""",
+                    (ad_id, ad["content_fingerprint"], ad["title"], ad.get("description"),
+                     property_json, ad["observed_at"], now),
                 )
             else:
                 ad_id, created = existing["id"], False
                 if existing["content_fingerprint"] != ad["content_fingerprint"]:
                     conn.execute(
-                        """INSERT INTO ad_history(ad_id,content_fingerprint,title,description,observed_at,recorded_at)
-                        VALUES(?,?,?,?,?,?)""",
-                        (ad_id, ad["content_fingerprint"], ad["title"], ad.get("description"), ad["observed_at"], now),
+                        """INSERT INTO ad_history(ad_id,content_fingerprint,title,description,property_data_json,
+                        observed_at,recorded_at) VALUES(?,?,?,?,?,?,?)""",
+                        (ad_id, ad["content_fingerprint"], ad["title"], ad.get("description"),
+                         property_json, ad["observed_at"], now),
                     )
                     conn.execute(
-                        """UPDATE ads SET title=?,description=?,category_path_json=?,observed_at=?,
-                        content_fingerprint=?,updated_at=? WHERE id=?""",
+                        """UPDATE ads SET title=?,description=?,category_path_json=?,property_data_json=?,
+                        observed_at=?,content_fingerprint=?,updated_at=? WHERE id=?""",
                         (ad["title"], ad.get("description"), json.dumps(ad["category_path"], ensure_ascii=False),
-                         ad["observed_at"], ad["content_fingerprint"], now, ad_id),
+                         property_json, ad["observed_at"], ad["content_fingerprint"], now, ad_id),
                     )
         return self.get_ad(ad_id), created
 
@@ -164,6 +167,7 @@ class Repository:
     def _ad_dict(row: sqlite3.Row) -> dict:
         item = dict(row)
         item["category_path"] = json.loads(item.pop("category_path_json"))
+        item["property_data"] = json.loads(item.pop("property_data_json"))
         return item
 
     def counts(self) -> dict[str, int]:
