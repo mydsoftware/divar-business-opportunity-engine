@@ -242,7 +242,7 @@ def parse_divar_html(url: str, html: str) -> dict:
     description = (state_description or parser.meta.get("og:description")
                    or parser.meta.get("description") or parser.meta.get("twitter:description")
                    or str(structured.get("description") or ""))
-    description = re.sub(r"\s+", " ", description).strip()[:20_000] or None
+    description = re.sub(r"[ \t]+", " ", description).strip()[:20_000] or None
     title = re.sub(r"\s+", " ", title)[:300]
     if not title:
         raise AdapterError("AD_PARSE_EMPTY", "عنوان آگهی در محتوای دریافتی پیدا نشد.")
