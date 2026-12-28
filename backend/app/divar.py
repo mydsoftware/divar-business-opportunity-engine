@@ -139,8 +139,16 @@ def _number(value: object) -> int | None:
 
 def _redact_phone_numbers(value: str) -> str:
     normalized = _digits(value)
-    pattern = r"(?<!\d)(?:\+?98|0)?9\d{9}(?!\d)|(?<!\d)0\d{10}(?!\d)"
-    return re.sub(pattern, "[شماره تماس حذف شد]", normalized)
+    pattern = re.compile(r"(?<!\d)(?:\+?98|0)?9\d{9}(?!\d)|(?<!\d)0\d{10}(?!\d)")
+    matches = list(pattern.finditer(normalized))
+    if not matches:
+        return value
+    parts, cursor = [], 0
+    for match in matches:
+        parts.extend((value[cursor:match.start()], "[شماره تماس حذف شد]"))
+        cursor = match.end()
+    parts.append(value[cursor:])
+    return "".join(parts)
 
 
 def _property_data(state: dict) -> tuple[dict, str | None, list[str], str | None]:
