@@ -156,7 +156,7 @@ def _property_data(state: dict) -> tuple[dict, str | None, list[str], str | None
     sections = post.get("sections", {})
     seo = post.get("seo", {})
     categories = [str(x["name"]) for x in reversed(seo.get("breadcrumbs", []))
-                  if x.get("name") and x["name"] not in {"دیوار", "0"}]
+                  if x.get("name") and x["name"] not in {"دیوار", "0"} and not str(x["name"]).isdigit()]
     if not categories:
         categories = [str(x.get("title")) for item in sections.get("BREADCRUMB", [])
                       for x in item.get("dto", {}).get("data", {}).get("parent_items", []) if x.get("title")]
