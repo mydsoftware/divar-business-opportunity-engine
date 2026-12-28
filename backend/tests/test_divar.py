@@ -91,11 +91,12 @@ def test_parser_falls_back_to_metadata_when_preloaded_json_is_malformed():
 
 def test_parser_redacts_phone_numbers_from_public_description():
     html = """<meta property="og:title" content="آگهی">
-    <meta property="og:description" content="توضیح تماس 09123456789 و ۰۹۱۲۱۲۳۴۵۶۷">"""
+    <meta property="og:description" content="توضیح تماس 09123456789 و ۰۹۱۲۱۲۳۴۵۶۷؛ سال ۱۴۰۵">"""
     result = parse_divar_html("https://divar.ir/v/phone123", html)
     assert "09123456789" not in result["description"]
     assert "۰۹۱۲۱۲۳۴۵۶۷" not in result["description"]
     assert result["description"].count("[شماره تماس حذف شد]") == 2
+    assert "۱۴۰۵" in result["description"]
 
 
 def test_parser_rejects_empty_title():
