@@ -38,8 +38,8 @@ def _structured_fixture():
                     {"dto": {"widget_type": "GROUP_INFO_ROW", "data": {"items": [
                         {"title": "متراژ", "value": "۱۳۵"}, {"title": "ساخت", "value": "۱۴۰۵"},
                         {"title": "اتاق", "value": "۳"}]}}},
-                    {"dto": {"widget_type": "UNEXPANDABLE_ROW", "data": {"title": "قیمت کل", "value": "‏۱۴,۴۰۰,۰۰۰,۰۰۰ تومان"}}},
-                    {"dto": {"widget_type": "UNEXPANDABLE_ROW", "data": {"title": "قیمت هر متر", "value": "‏۱۰۶,۶۶۶,۰۰۰ تومان"}}},
+                    {"dto": {"widget_type": "UNEXPANDABLE_ROW", "data": {"title": "قیمت کل", "value": "۱۴,۴۰۰,۰۰۰,۰۰۰ تومان"}}},
+                    {"dto": {"widget_type": "UNEXPANDABLE_ROW", "data": {"title": "قیمت هر متر", "value": "۱۰۶,۶۶۶,۰۰۰ تومان"}}},
                     {"dto": {"widget_type": "UNEXPANDABLE_ROW", "data": {"title": "طبقه", "value": "۱ از ۷"}}},
                     {"dto": {"widget_type": "GROUP_FEATURE_ROW", "data": {"items": [
                         {"title": "آسانسور", "available": True}, {"title": "پارکینگ", "available": True},
