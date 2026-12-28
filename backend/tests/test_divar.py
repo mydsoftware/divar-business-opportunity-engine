@@ -20,6 +20,7 @@ def test_url_validation_accepts_only_divar_detail_pages():
 def _structured_fixture():
     state = {
         "currentPost": {
+            "post": {
             "category": "apartment-sell",
             "city": {"name": "دزفول"},
             "seo": {"breadcrumbs": [
@@ -49,6 +50,7 @@ def _structured_fixture():
                         {"widget_type": "UNEXPANDABLE_ROW", "data": {"title": "تعداد کل طبقات ساختمان", "value": "۷"}}
                     ]}}}}}},
                 ]
+            }
             }
         }
     }
