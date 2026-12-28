@@ -18,7 +18,7 @@ def test_local_dashboard_and_job_validation(tmp_path):
 
 def test_rejects_foreign_host_and_origin(tmp_path):
     app = create_app(data_dir=tmp_path, start_worker=False)
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1:8000") as client:
         assert client.get("/health", headers={"host": "attacker.example"}).status_code == 400
         assert client.post(
             "/api/v1/jobs/divar-fetch",
