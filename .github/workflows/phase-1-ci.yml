@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - "phase-0/local-first-runtime"
+      - "phase-1/**"
   workflow_dispatch:
 
 permissions:
