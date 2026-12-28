@@ -141,7 +141,7 @@ def _property_data(state: dict) -> tuple[dict, str | None, list[str], str | None
     post = state.get("currentPost", {}).get("post", {})
     sections = post.get("sections", {})
     seo = post.get("seo", {})
-    categories = [str(x["name"]) for x in seo.get("breadcrumbs", [])
+    categories = [str(x["name"]) for x in reversed(seo.get("breadcrumbs", []))
                   if x.get("name") and x["name"] not in {"دیوار", "0"}]
     if not categories:
         categories = [str(x.get("title")) for item in sections.get("BREADCRUMB", [])
@@ -161,7 +161,8 @@ def _property_data(state: dict) -> tuple[dict, str | None, list[str], str | None
             break
 
     result = {
-        "transaction_type": categories[0] if categories else None,
+        "transaction_type": ("فروش" if str(post.get("category", "")).endswith("-sell") else
+                            "اجاره" if str(post.get("category", "")).endswith("-rent") else None),
         "property_type": categories[-1] if categories else None,
         "city": (post.get("city") or {}).get("name"),
         "location_label": None,
@@ -202,8 +203,7 @@ def _property_data(state: dict) -> tuple[dict, str | None, list[str], str | None
                     result["building_floors"] = _number(value)
                 elif widget.get("widget_type") == "FEATURE_ROW" and label and wd.get("available") is True:
                     feature_names.append(str(label))
-        elif kind == "TITLE_ROW" and data.get("title", "").startswith("ماه "):
-            result["location_label"] = str(data["title"])
+        
 
     if floor_value:
         match = re.search(r"(\d+)\s*از\s*(\d+)", _digits(floor_value))
@@ -213,7 +213,10 @@ def _property_data(state: dict) -> tuple[dict, str | None, list[str], str | None
     result["features"] = sorted(set(feature_names))
 
     for item in sections.get("TITLE", []):
-        for widget in item.get("dto", {}).get("data", {}).get("widget_list", []):
+        item_data = item.get("dto", {}).get("data", {})
+        if item_data.get("title", "").startswith("ماه "):
+            result["location_label"] = str(item_data["title"])
+        for widget in item_data.get("widget_list", []):
             text = widget.get("data", {}).get("text", "")
             if text:
                 for line in text.splitlines():
